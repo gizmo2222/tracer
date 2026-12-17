@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-uzywQFfPNSObvgfc2CdBsUmZPBuW5c7MqKJKyXiTLJA='; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JGpsT6Mqh8MMCrtOc8+j3ZczVeFbpSNaEv++83fb3aI='; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
   <meta name="description" content="Trace the numbers 0 to 9 with a finger or a mouse. Every number is free, with no ads, nothing to buy and no account, and nothing you do is sent anywhere.">
   <title>Number Tracer</title>
   <style>
@@ -487,7 +487,7 @@
     <button class="btn size-btn" id="size-down-btn" aria-label="Smaller number">−</button>
     <button class="btn size-btn" id="size-up-btn" aria-label="Bigger number">+</button>
   </div>
-  <button class="btn" id="mode-btn" aria-label="Switch between line and block numbers">Lines</button>
+  <button class="btn" id="mode-btn" aria-label="Lines: switch to block numbers">Lines</button>
   <div id="progress-wrap">
     <div id="progress-bg" role="progressbar" aria-label="How much of the number is done" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
       <div id="progress-bar"></div>
@@ -662,6 +662,17 @@ function openOverlay(id, focusSel) {
   const target = ov.querySelector(focusSel);
   if (target) target.focus();
 }
+// Tab and Shift+Tab cycle inside the open dialog and never reach the page behind it
+function trapTab(e) {
+  const ov = document.querySelector('[role="dialog"].open');
+  if (!ov) return;
+  const items = [...ov.querySelectorAll('button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])')];
+  if (!items.length) { e.preventDefault(); return; }
+  const first = items[0], last = items[items.length - 1];
+  if (!ov.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+  else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+}
 function closeOverlay(id) {
   const ov = document.getElementById(id);
   if (!ov.classList.contains('open')) return;
@@ -772,6 +783,7 @@ function init() {
   });
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') { closeGrid(); closeThemes(); }
+    if (e.key === 'Tab') trapTab(e);
   });
 }
 
@@ -794,6 +806,8 @@ function debounce(fn, ms) {
 function syncControls() {
   const modeBtn = document.getElementById('mode-btn');
   modeBtn.textContent       = isLineMode ? 'Lines' : 'Blocks';
+  // The accessible name starts with the visible text (WCAG 2.5.3 Label in Name)
+  modeBtn.setAttribute('aria-label', isLineMode ? 'Lines: switch to block numbers' : 'Blocks: switch to line numbers');
   modeBtn.style.color       = isLineMode ? 'var(--blue)' : 'var(--green)';
   modeBtn.style.borderColor = modeBtn.style.color;
 

@@ -218,3 +218,39 @@ test('nothing is fetched beyond the page itself, and the CSP forbids any connect
   expect(csp).toMatch(/default-src 'none'/);
   expect(csp).not.toMatch(/connect-src|frame-src|child-src/);
 });
+
+test('the mode button name contains its visible text, in both modes', async ({ page }) => {
+  await loadApp(page);
+  for (let i = 0; i < 2; i++) {
+    const visible = (await page.locator('#mode-btn').textContent()).trim();
+    const name = await page.locator('#mode-btn').getAttribute('aria-label');
+    expect(name.toLowerCase()).toContain(visible.toLowerCase());
+    await page.click('#mode-btn');
+  }
+});
+
+for (const [btn, overlay] of [['#letter-display', '#grid-overlay'], ['#theme-btn', '#theme-overlay']]) {
+  test(`Tab and Shift+Tab stay inside the open dialog ${overlay}`, async ({ page }) => {
+    await loadApp(page);
+    await page.focus(btn);
+    await page.keyboard.press('Enter');
+    await expect(page.locator(overlay)).toHaveClass(/open/);
+    const inside = () => page.evaluate(sel => document.querySelector(sel).contains(document.activeElement), overlay);
+    const count = await page.locator(`${overlay} button`).count();
+    for (let i = 0; i < count + 3; i++) {
+      await page.keyboard.press('Tab');
+      expect(await inside()).toBe(true);
+    }
+    for (let i = 0; i < count + 3; i++) {
+      await page.keyboard.press('Shift+Tab');
+      expect(await inside()).toBe(true);
+    }
+  });
+}
+
+test('the viewport allows pinch zoom', async ({ page }) => {
+  await loadApp(page);
+  const content = await page.locator('meta[name="viewport"]').getAttribute('content');
+  expect(content).not.toMatch(/user-scalable\s*=\s*(no|0)/);
+  expect(content).not.toMatch(/maximum-scale/);
+});
