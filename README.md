@@ -10,7 +10,7 @@ Every number is free. No ads, nothing to buy, no account, and nothing you do is 
 
 ## How it plays
 
-Pick a number (tap the big number at the top, or use ◀ ▶), then trace it. A star and confetti mean the number was traced well, and a **ten frame** (two rows of five boxes) shows that many dots, so the child can count them: 3 shows three dots, 0 shows an empty frame.
+Pick a number (tap the big number at the top, or use ◀ ▶), then trace it. A star and confetti mean the number was traced well, and a **ten frame** (two rows of five boxes) shows that many dots, so the child can count them: 3 shows three dots, 0 shows an empty frame. The message fades after a moment; the ten frame stays until the child taps anywhere, starts tracing again or moves to another number.
 
 **Lines mode** (default) teaches the strokes:
 
@@ -29,7 +29,7 @@ Pick a number (tap the big number at the top, or use ◀ ▶), then trace it. A 
 |---|---|
 | 🎨 | Colour theme: Night, Paper, Chalk, Candy |
 | ◀ ▶, or tap the number | Change number (wraps from 9 to 0) |
-| **− / +** | Make the number smaller or bigger (the drawing scales with it) |
+| **− / +** | Make the number smaller or bigger (the drawing scales with it). Each size is a share of the screen's tighter side, measured on the digits themselves, so on a narrow phone a number uses most of the width |
 | **Lines / Blocks** | Switch mode |
 | **Clear** | Start the number again |
 
@@ -112,3 +112,7 @@ powershell -ExecutionPolicy Bypass -File tools\deploy.ps1
 ```
 
 `-WhatIf` runs the checks and shows the upload without doing it.
+
+## Licence
+
+MIT: see [LICENSE](LICENSE).

@@ -68,7 +68,8 @@ metacrystal.com Projects and Steven pages link to it (repo `F:\dev\metacrystal-s
 
 ## How the code fits together
 
-- Numbers live in a 0-100 square (`PATHS_DG`). Each `M` sub-path is one stroke, in writing order and
+- Numbers live in a 0-100 square (`PATHS_DG`); `letterTransform` fits the digits' common box (`DIGIT_BOX`),
+  not the whole square, to the canvas. Each `M` sub-path is one stroke, in writing order and
   direction (Handwriting Without Tears numerals), so the path data is the stroke order.
 - Two stacked canvases: `guide-canvas` (the number, guide, start dot) and `draw-canvas` (the child's ink).
 - The child's ink is logged in the 0-100 square (`inkLog`) so resizes, rotation, size and theme changes
@@ -81,7 +82,8 @@ metacrystal.com Projects and Steven pages link to it (repo `F:\dev\metacrystal-s
   across; `markCoverageBlock` marks the ones the brush touches.
 - `paintSegment` is the hub: it draws one segment, counts ink on / off, marks coverage and updates the
   progress bar. The star is judged when the finger lifts (`endDraw`): complete with accuracy at least
-  `ACCURACY_MIN` calls `celebrate`, which also shows the ten frame (`showCount`); complete but below it
+  `ACCURACY_MIN` calls `celebrate`, which also shows the ten frame (`showCount`; the message fades after 1.8 s, the frame
+  stays until a tap or a new trace, `dismissCount`); complete but below it
   calls `tryAgain`.
 - Touch input follows one finger by identifier. Overlays (picker, themes) are dialogs that take focus and
   close on Escape.

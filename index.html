@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JGpsT6Mqh8MMCrtOc8+j3ZczVeFbpSNaEv++83fb3aI='; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UmLd1RKSaFIx2bRhcNv5rH15jYIBv3OBBWahZqkpOG4='; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
   <meta name="description" content="Trace the numbers 0 to 9 with a finger or a mouse. Every number is free, with no ads, nothing to buy and no account, and nothing you do is sent anywhere.">
   <title>Number Tracer</title>
   <style>
@@ -324,6 +324,9 @@
       animation: celebPop 0.5s cubic-bezier(0.175,0.885,0.32,1.275) forwards;
     }
 
+    /* After a star the message fades and the ten frame stays, in place, until a tap or a new trace */
+    #celebration-msg.faded { visibility: hidden; opacity: 0; transition: opacity 0.4s, visibility 0.4s; }
+
     #celebration-msg.retry {
       color: var(--orange);
       font-size: clamp(1.7rem, 9vw, 3.6rem);
@@ -555,6 +558,9 @@ const PATHS_DG = {
   8: 'M50,5 Q22,5 22,27 Q22,46 50,50 Q82,54 82,74 Q82,95 50,95 Q18,95 18,74 Q18,54 50,50 Q78,46 78,27 Q78,5 50,5',
   9: 'M80,30 Q80,5 50,5 Q18,5 18,30 Q18,56 50,56 Q80,56 80,30 L80,95',
 };
+// The digits' common box in the 0-100 square [x0, y0, x1, y1] (the 0 is the widest, every digit spans
+// the height); letterTransform fits this box, not the whole square, to the canvas
+const DIGIT_BOX = [14, 5, 86, 95];
 
 // ─── Themes ───────────────────────────────────────────────
 const THEMES = {
@@ -781,6 +787,7 @@ function init() {
   document.getElementById('letter-display').addEventListener('keydown', e => {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openGrid(); }
   });
+  document.addEventListener('pointerdown', dismissCount, true);
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') { closeGrid(); closeThemes(); }
     if (e.key === 'Tab') trapTab(e);
@@ -855,11 +862,13 @@ function hitRadius() {
   return Math.max(DETECT_MIN * dpr, Math.min(DETECT_RADIUS * dpr, DETECT_SHARE * size));
 }
 
-// Returns { ox, oy, scale } mapping 0-100 letter space → physical canvas pixels
+// Returns { ox, oy, scale } mapping 0-100 letter space → physical canvas pixels. The digits' box
+// fills SIZE_STEPS of the canvas on its tighter side, centred, so a number uses a narrow phone's width
 function letterTransform() {
   const W = guideCanvas.width, H = guideCanvas.height;
-  const size = SIZE_STEPS[sizeStepIndex] * Math.min(W, H);
-  return { ox: (W - size) / 2, oy: (H - size) / 2, scale: size / 100 };
+  const [x0, y0, x1, y1] = DIGIT_BOX;
+  const scale = SIZE_STEPS[sizeStepIndex] * Math.min(W / (x1 - x0), H / (y1 - y0));
+  return { ox: W / 2 - (x0 + x1) / 2 * scale, oy: H / 2 - (y0 + y1) / 2 * scale, scale };
 }
 
 function toLetterSpace({ x, y }) {
@@ -1240,6 +1249,7 @@ function findTouch(list) {
 
 function startDraw(pos) {
   if (retryTimer) return;   // wait for the "try again" reset
+  dismissCount();
   isDrawing = true;
   lastX = pos.x; lastY = pos.y;
   inkLog.push([toLetterSpace(pos)]);
@@ -1332,6 +1342,7 @@ function showMessage(text, isRetry) {
   const msg = document.getElementById('celebration-msg');
   msg.textContent = text;
   msg.classList.toggle('retry', isRetry);
+  msg.classList.remove('faded');
   document.getElementById('count-frame').hidden = true;   // celebrate shows it after a star
   // Restart the pop-in animation
   msg.style.animation = 'none';
@@ -1353,7 +1364,19 @@ function celebrate() {
   spawnConfetti();
   showMessage(pickRandom(CELEB_MESSAGES), false);
   showCount(digitIndex);
-  messageTimer = setTimeout(hideMessage, 1800);
+  messageTimer = setTimeout(fadeMessage, 1800);   // the ten frame stays until dismissCount
+}
+
+// The star's message goes; its ten frame stays so the child can count the dots
+function fadeMessage() {
+  document.getElementById('celebration-msg').classList.add('faded');
+}
+
+// A tap anywhere, or a new trace, puts the ten frame away (moving on hides it too: renderLetter)
+function dismissCount() {
+  if (document.getElementById('count-frame').hidden) return;
+  clearTimeout(messageTimer);
+  hideMessage();
 }
 
 // Counting: a ten frame (two rows of five) with n dots, filled left to right, top row first
