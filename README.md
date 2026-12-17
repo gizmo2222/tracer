@@ -75,7 +75,7 @@ Source [HWT]: Jan Z. Olsen, *Letter Formation Charts*, Handwriting Without Tears
 | 8 | One stroke: top centre, an S down to the bottom, then back up to the start | [HWT]: starts at the top centre, begins with an S, then back up |
 | 9 | One stroke: upper right, a small circle anticlockwise back to the start, then a big line down | [HWT]: a little curve, back up to the corner, then a big line down (circle direction not in the text) |
 
-Zaner-Bloser's numeral pages could not be read (its public samples leave them out), so the numerals are checked against HWT alone. Blocks mode draws the same paths thick, so it shows the open-top 4 that HWT uses, as Lines mode does.
+Second source [ZB]: Zaner-Bloser's *Manuscript Letter and Numeral Formations* table in its free practice package (<https://media.zaner-bloser.com/handwriting/pdfs/ZB_HW_Manuscript_Practice_Package.pdf>), read as text, 2026-12-17. Its stroke words agree with the strokes here for 1, 2, 3, 4 (open, two strokes), 5 (hat last), 6 (curve down, then up and round), 7 and 9 (circle back, then straight down). The text gives no start points, its 0 entry could not be extracted, and its 8 came out garbled, so the 0's direction, the 8, and where the 6 and 9 start rest on HWT and the OT Toolbox alone. No arrow picture from either scheme was read. Blocks mode draws the same paths thick, so it shows the open-top 4 that HWT uses, as Lines mode does.
 
 ## Content-Security-Policy
 
