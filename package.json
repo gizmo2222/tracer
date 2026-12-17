@@ -1,6 +1,7 @@
 {
   "name": "letter-tracer",
   "private": true,
+  "license": "MIT",
   "description": "Test harness only; the app itself is index.html with no build or dependencies.",
   "scripts": {
     "test": "playwright test --reporter=dot",

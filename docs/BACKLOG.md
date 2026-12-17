@@ -12,13 +12,13 @@ needs-decision (Nick's call, settings or hands), done, blocked.
 | N2 | Digits 0-9 in Handwriting Without Tears stroke order (1 plain line down, open-top 4, 5 hat last, 8 from the top centre), sourced in README.md | start | S | 3 | done |
 | N3 | Counting: after a star, a ten frame with as many dots as the number | start | S | 2 | done |
 | N4 | Deploy to metacrystal.com/number-tracer.html: `tools/deploy.ps1` with the site's SSH login (no repo secret), a test-only workflow; then link it from the site's Projects and Steven pages | start | S | 3 | done |
-| N5 | Check it by hand on a real phone and a tablet: both modes, every digit, a resize, a rotation, a reload | start | S | 3 | needs-decision |
-| N6 | Watch a child trace a few numbers; check the ten frame shows long enough to count (it goes with the message after 1.8 s) and tune if not | N3 | S | 2 | needs-decision |
+| N5 | Check it by hand on a real phone and a tablet: both modes, every digit, a resize, a rotation, a reload | start | S | 3 | needs-decision (Nick's hands: checklist below) |
+| N6 | Watch a child trace a few numbers; check the ten frame shows long enough to count (it goes with the message after 1.8 s) and tune if not | N3 | S | 2 | done (the frame stays until a tap; watching a child is in N5's checklist) |
 | N7 | Blocks mode draws digits in the system font (Arial Black), whose 4 is closed at the top while Lines teaches HWT's open 4; draw the Blocks digits from the paths instead, or accept the difference | N2 | M | 1 | done (N13) |
-| N8 | Check the digit strokes against a second scheme: Zaner-Bloser's numeral pages (not in its public samples) and HWT's arrow pictures (only its text was read), mainly the direction of 0 and 9 and where 6 starts | N2 | S | 2 | todo |
-| N9 | Shapes (circle, square, triangle, star) as a second set, traced the same way | start (out of scope for now) | M | 2 | todo |
-| N10 | Run the full mutation check once (`node tools/mutate.mjs --work $env:TEMP\nt-mutants-new`, about an hour) and record the result here | start | S | 1 | todo |
-| N11 | Add a licence (the repo has none, like letter-tracer) | start | S | 1 | needs-decision |
+| N8 | Check the digit strokes against a second scheme: Zaner-Bloser's numeral pages (not in its public samples) and HWT's arrow pictures (only its text was read), mainly the direction of 0 and 9 and where 6 starts | N2 | S | 2 | needs-decision (ZB text agrees on 1-7 and 9, see README; the 0's direction, the 8 and the start points need ZB's numeral picture page read by eye: a 650 KB PDF download, Nick's OK) |
+| N9 | Shapes (circle, square, triangle, star) as a second set, traced the same way | start (out of scope for now) | M | 2 | needs-decision (out of scope until Nick says build it) |
+| N10 | Run the full mutation check once (`node tools/mutate.mjs --work $env:TEMP\nt-mutants-new`, about an hour) and record the result here | start | S | 1 | done (61 of 63 killed; tests added for the 2 survivors) |
+| N11 | Add a licence (the repo has none, like letter-tracer) | start | S | 1 | done (MIT) |
 | N12 | A closed loop (0, 8) starts wherever the finger meets it going the right way, not only at the top: Nick traced the 0 from elsewhere and needed two laps | Nick's live test | S | 3 | done |
 | N13 | Blocks: one pass along the number finishes it. The number is its own path stroked `BLOCK_WIDTH` thick, and the brush there is as wide; balance rules hold one pass (and a 10 px wobble) to a star | Nick | M | 3 | done |
 | N14 | After a star, tapping ▶, ◀, Clear or a picker number within 1.8 s leaves the message and ten frame over the new number (confirmed: 3 dots stayed after ▶); `renderLetter(false)` should clear `messageTimer` and hide the message | review 2026-12-17 | S | 3 | done |
@@ -26,9 +26,9 @@ needs-decision (Nick's call, settings or hands), done, blocked.
 | N16 | The 8's direction arrow sits at 30% of the stroke, inside the lower loop at the crossing, far from the start; place it near the start (or at a fixed length along) | review 2026-12-17 | S | 2 | done |
 | N17 | `renderLetter()` empties `inkLog` but leaves `isDrawing` true, so a keyboard press on Clear / ▶ / mode mid-stroke makes every later move throw until the finger lifts (code reading, not reproduced) | review 2026-12-17 | S | 2 | done |
 | N18 | Theme contrast: Candy's start dot on pink dashes and Chalk's Blocks dot on the pale band are hard to see; Paper's empty ten-frame cells and overlay headings may be near invisible (code reading, not checked in a browser) | review 2026-12-17 | S | 2 | done |
-| N19 | Lines numbers are small on a phone (the 0 fills about 45% of the width at the default size; Blocks looks bigger at the same setting) | review 2026-12-17 | S | 1 | needs-decision |
-| N20 | Accessibility: the mode button's aria-label hides its visible Lines/Blocks text; dialogs have no focus trap; `user-scalable=no` blocks pinch zoom | review 2026-12-17 | S | 1 | todo |
-| N21 | Blocks: colouring the 1 in rows that overshoot each edge by 10 px stars only a third of the time (balance run); thin bands punish overshoot | balance 2026-12-17 | S | 1 | needs-decision |
+| N19 | Lines numbers are small on a phone (the 0 fills about 45% of the width at the default size; Blocks looks bigger at the same setting) | review 2026-12-17 | S | 1 | done (digits fitted to the screen; the 0 fills about 62%) |
+| N20 | Accessibility: the mode button's aria-label hides its visible Lines/Blocks text; dialogs have no focus trap; `user-scalable=no` blocks pinch zoom | review 2026-12-17 | S | 1 | done |
+| N21 | Blocks: colouring the 1 in rows that overshoot each edge by 10 px stars only a third of the time (balance run); thin bands punish overshoot | balance 2026-12-17 | S | 1 | decided against (Nick: one pass along the 1 already stars) |
 
 ## Decisions (Nick, 2026-12-16)
 
@@ -42,6 +42,34 @@ needs-decision (Nick's call, settings or hands), done, blocked.
 - One HTML file, no build step, no server code, finger or mouse: as letter-tracer.
 - Shapes are out of scope for now (N9).
 
+## Decisions (Nick, 2026-12-17)
+
+- N6: after a star the message fades at 1.8 s, as before, but the ten frame stays until the child taps
+  anywhere, starts a new trace or moves to another number.
+- N11: MIT licence, copyright holder `gizmo2222` (the GitHub account).
+- N19: fit the digits, not the whole 0-100 square, to the screen, so they grow on a portrait phone; the
+  size buttons keep working.
+- N21: leave Blocks scoring as it is. Scrubbing far past a thin 1 is not tracing it, and one pass along it
+  already earns a star.
+- N9: shapes stay out of scope until Nick asks for them.
+
+## N5 checklist (Nick, on a real phone and a tablet)
+
+Open metacrystal.com/number-tracer.html after the deploy. On each device:
+
+1. Lines mode: trace every number 0-9. Each one earns a star, and the ten frame shows the right number of
+   dots. It stays until you tap, and a tap anywhere puts it away (N6).
+2. On the phone, held upright, the numbers fill most of the width at the default size (N19). Try − down
+   to the smallest and + up to the largest: nothing runs off the screen.
+3. Blocks mode: colour in a few numbers, including 1, 4 and 8, in one pass each.
+4. Trace half a number, then rotate the device. The ink stays on the number. Rotate back.
+5. Change theme, mode, size and number, then reload. They come back as you left them.
+6. Pinch to zoom on the top bar: the page zooms (N20). Pinching on the drawing area should not zoom it.
+7. If you can, watch a child trace a few numbers. Note anything they get stuck on, and whether they count
+   the dots before tapping on.
+
+Report what failed and on which device; the row closes when every step passes.
+
 ## Done
 
 - **N1-N3** (2026-12-16): built in one session. The engine is unchanged apart from removals and the ten frame
@@ -49,3 +77,8 @@ needs-decision (Nick's call, settings or hands), done, blocked.
   per README.md's table; 0's direction from the OT Toolbox. Letter-tracer's flag 1, slanted 4, and 6 and 8
   starting upper right were changed to match HWT. Suite: 132 Playwright tests green (one per digit in each mode),
   100% of script lines covered; balance run (phone, sizes 0 and 6) breaks no rule. 62 mutants match; not yet run (N10).
+- **N6, N10, N11, N19-N21** (2026-12-17): N20 by a worker (label in name, Tab trapped in dialogs, pinch
+  zoom allowed). N6, N19 and the MIT licence after Nick's decisions above. N10: the full mutation run on
+  `8cfccd0` killed 61 of 63 mutants; M52 (a rescale may star) and M60 (a star mid-stroke) survived, and
+  `tests/backlog.spec.mjs` now kills both. Suite: 173 tests. Balance run after N19 (7,440 scenarios): every rule holds;
+  overshooting the Blocks 1 by 10 px now stars 50% of the time (was a third).

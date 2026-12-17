@@ -29,9 +29,11 @@ test.describe('with a fake clock', () => {
     await expect(page.locator('#stars-display')).toHaveAttribute('aria-label', '1 star');
 
     await page.clock.runFor(1700);
-    await expect(overlay(page)).toHaveClass(/active/);
+    await expect(message(page)).not.toHaveClass(/faded/);
     await page.clock.runFor(200);
-    await expect(overlay(page)).not.toHaveClass(/active/);
+    // N6: the message fades at 1.8 s; the ten frame stays (tests/backlog.spec.mjs)
+    await expect(message(page)).toHaveClass(/faded/);
+    await expect(page.locator('#count-frame')).toBeVisible();
     await expect(page.locator('.confetti-piece')).toHaveCount(55);
     await page.clock.runFor(400);
     await expect(page.locator('.confetti-piece')).toHaveCount(0);
