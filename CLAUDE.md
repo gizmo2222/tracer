@@ -70,7 +70,7 @@ in localStorage under `numbertracer:v1`).
 
 ## Deploy
 
-Remote `gizmo2222/number-tracer` (to be renamed `gizmo2222/tracer`). `.github/workflows/test.yml` runs `npm test` on every push; it deploys nothing
+Remote `gizmo2222/tracer` (renamed from `gizmo2222/number-tracer` on 2026-12-22; GitHub redirects the old name). `.github/workflows/test.yml` runs `npm test` on every push; it deploys nothing
 and the repo holds no deploy secret. `tools/deploy.ps1` uploads `index.html` to
 `metacrystal.com/tracer.html`, and the two redirects beside it under their old names, with the site's SSH login (`metacrystal-dh`), only from a clean `main` that
 matches `origin/main`, then checks each live page. A deploy needs Nick's OK, and so does a push to `main`. The

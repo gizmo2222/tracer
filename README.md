@@ -153,7 +153,7 @@ npm test
 
 ## Deploy
 
-The repo is `gizmo2222/number-tracer` (to be renamed `gizmo2222/tracer`). `.github/workflows/test.yml` runs `npm test` on every push and pull request; it deploys nothing, so the repo holds no deploy secret.
+The repo is `gizmo2222/tracer` (renamed from `gizmo2222/number-tracer` on 2026-12-22; GitHub redirects the old name). `.github/workflows/test.yml` runs `npm test` on every push and pull request; it deploys nothing, so the repo holds no deploy secret.
 
 `tools/deploy.ps1` uploads `index.html` to `metacrystal.com/tracer.html`, and the two redirects in `redirects/` to `number-tracer.html` and `letter-tracer.html` beside it, over SFTP with the SSH login already set up for the metacrystal.com site (the `metacrystal-dh` host in `$HOME\.ssh\config`). It deploys only a clean `main` that matches `origin/main`, pins the server's host keys from `.github/known_hosts`, and then checks that each live page matches its file. Push `main`, wait for the Test run to pass, then:
 
