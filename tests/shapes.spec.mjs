@@ -140,7 +140,7 @@ test('the set button switches numbers and shapes, each keeping its place, and sa
   await btn.click();
   expect(await state(page)).toMatchObject({ isShapes: true, shapeIndex: 2, letter: 'triangle', digitIndex: 7 });
   expect(await iconsIn(page, '#set-btn')).toEqual(['circle+triangle']);
-  await expect(btn).toHaveAttribute('aria-label', 'Shapes: switch to numbers');
+  await expect(btn).toHaveAttribute('aria-label', 'Shapes: switch to capitals');
   await expect(page.locator('#next-btn')).toHaveAttribute('aria-label', 'Next shape');
   await expect(page.locator('#mode-btn')).toHaveAttribute('aria-label', 'Lines: switch to block shapes');
   await expect(page.locator('#size-up-btn')).toHaveAttribute('aria-label', 'Bigger shape');
@@ -150,7 +150,8 @@ test('the set button switches numbers and shapes, each keeping its place, and sa
   await page.waitForFunction(() => typeof strokes !== 'undefined' && guideCanvas.width > 0);
   expect(await state(page)).toMatchObject({ isShapes: true, shapeIndex: 2, letter: 'triangle' });
 
-  await btn.click();
+  // On round the capitals and small letters, back to the same number
+  for (let i = 0; i < 3; i++) await btn.click();
   expect(await state(page)).toMatchObject({ isShapes: false, digitIndex: 7, letter: '7' });
   await expect(page.locator('#progress-bg')).toHaveAttribute('aria-label', 'How much of the number is done');
 });
@@ -191,7 +192,7 @@ test('the picker shows the four shapes in one row and picks one; back on numbers
   await expect(page.locator('#grid-overlay')).not.toHaveClass(/open/);
   expect(await state(page)).toMatchObject({ isShapes: true, shapeIndex: 3, letter: 'star' });
 
-  await page.click('#set-btn');
+  for (let i = 0; i < 3; i++) await page.click('#set-btn');   // capitals, small letters, numbers
   await display(page).click();
   await expect(page.locator('#grid-title')).toHaveText('PICK A NUMBER');
   await expect(page.locator('.letter-pick-btn:visible')).toHaveText(['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']);

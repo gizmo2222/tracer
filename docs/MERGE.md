@@ -78,3 +78,41 @@ is read-only from here. Status: approved by Nick on 2026-12-21 with the choices 
 | 2 | Port capitals, small letters, B11's stroke order and word mode, with their specs; balance run and screenshots | M |
 | 3 | Rename, redirect pages, deploy, site links (Nick's OK for each push, deploy and rename) | S |
 | 4 | Archive letter-tracer and move its open rows (Nick's OK) | S |
+
+## Step 2: what was built (2026-12-22)
+
+- **Sets.** `upper` (Capitals, mark ABC) and `lower` (Small letters, mark abc) come first in `SETS`, so the
+  set button and the Settings tiles go ABC, abc, 123, Shapes. Their paths are letter-tracer's `PATHS_UC` and
+  `PATHS_LC` unchanged (B11's order included). Each set is fitted by its own common box (`UC_BOX`
+  [5, 5, 95, 96], `LC_BOX` [10, 5, 90, 97]), so a small a sits on the line below the x-height, as in
+  letter-tracer. The letters have no `count`, so no ten frame. The default set for a new visitor stays
+  `numbers` until step 3 (the page is still number-tracer.html; `?set=` will pick).
+- **Word mode** (`word`, `wordPos`, `wordOn`, `traceWord`, `stepWord`, `applyWordLetter`) is offered in the
+  picker of a set with `words: true`. Each letter of the word puts its own set on screen by its case.
+  Choosing another set (the set button or a Settings tile) leaves word mode and keeps the word, as picking
+  a single letter does. letter-tracer disabled its case button in word mode instead; here the set button
+  stays a way out, since Settings can switch sets too.
+- **B11 note.** `#shapes-note` shows to letter-tracer visitors whose saved `shapes` revision is below
+  `SHAPES_VERSION` (they learned the old order); it is saved here as `strokeNote` (our own old key `shapes`
+  was the pre-N22 numbers/shapes flag). New visitors and number-tracer's own never see it.
+- **Settings tiles.** Four tiles in one row: 84 px wide, narrowing to share the width below 420 px (64 px
+  at 320, 78 px at 375); names may take two lines. Settings fits without scrolling at 320x568, 375x667
+  and 667x375 (tested). Below 360 px the top bar's gaps tighten so a 12-letter word fits between the arrows.
+- **Prefs.** `placesMerged` records a second, one-time read of `lettertracer:v1` (step 1's `lettersMerged`
+  stays for the stars, so a step-1 browser gets its places without its stars counted twice): its one
+  `letter` lands in both letter sets, its word and place in it come across, and its B11 revision. On a
+  first visit here its set (capitals, small letters or numbers from `upper` / `digits`), its number and
+  whether word mode was on come too.
+- **Tests and tools.** `tests/letters.spec.mjs` (every letter in Lines, along its strokes in Blocks and
+  coloured in, in-page; `LETTER_STARTS` for all 52; B11; picker; letter-tracer's places) and
+  `tests/word.spec.mjs` (letter-tracer's word spec, adapted). `tools/balance.mjs --letters upper|lower|all`.
+  Mutants M68-M86 (M64 updated). The per-letter stroke-order evidence is copied to `docs/research/letter-stroke-order.md`.
+- **Balance run** (2026-12-22, `node tools/balance.mjs --only phone,tablet --letters all`, sizes 0, 2, 4, 6,
+  seed 1; 30,752 scenarios over 62 items): every rule holds (exact Lines trace, wobble up to 10 px, one pass
+  along in Blocks with and without a 10 px wobble, colouring in up to 25 px gaps, half coloured never stars,
+  reversed never finishes, screen and square scribbles never star). Letters only (416 runs each): Lines
+  exact 100%, wobble 10 px 100%, wobble 25 px 85%, shifted 20 px 77%, need mean 0.82 (min 0.73); Blocks one
+  pass 100%, with a 10 px wobble 100%, colouring in at 25 px gaps 100%, at 45 px 92%, 70% coloured 30%,
+  overshooting each edge by 10 px 74%. The weakest at that overshoot are the thin letters J U i j l (38%),
+  as the 1 was in N21 (Nick decided against changing it: one pass along already stars). The letters fit
+  the screen by their own box (N19) and colour in through N13's stroked paths with no tuning change.

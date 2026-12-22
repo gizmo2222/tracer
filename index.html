@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+H3oJ7f/GFd5vsogB77o6A8LEf2R7+sPI54rbfoKobo='; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PqTLEoH6/yaG5HKssl5hmUiB6CMzqw7Wa6W6+7W+3No='; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
   <meta name="description" content="Trace the numbers 0 to 9 with a finger or a mouse. Every number is free, with no ads, nothing to buy and no account, and nothing you do is sent anywhere.">
   <title>Number Tracer</title>
   <style>
@@ -130,6 +130,37 @@
       cursor: pointer;
       line-height: 1;
     }
+    /* Word mode: the whole word, the current letter marked; updateLetterDisplay shrinks the font to fit */
+    #letter-display.word {
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      padding-left: 0;
+      padding-right: 0;
+      line-height: 30px;   /* centred in the 44 px box at any font size */
+    }
+    #letter-display .cur {
+      color: var(--gold);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    /* letter-tracer's B11: a one-time note to its returning visitors that 13 letters changed stroke order */
+    #shapes-note {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 12px;
+      background: var(--panel);
+      border-bottom: 2px solid var(--gold);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 600;
+      line-height: 1.35;
+      flex-shrink: 0;
+    }
+    #shapes-note[hidden] { display: none; }
+    #shapes-note p { flex: 1; }
 
     /* ── Canvas area ── */
     #canvas-wrap {
@@ -209,6 +240,11 @@
       #app-title { display: none; }
       #nav { margin-left: auto; }
     }
+    /* A 320 px phone: tighter gaps, so a 12-letter word still fits between the arrows */
+    @media (max-width: 360px) {
+      #topbar { gap: 4px; }
+      #nav { gap: 2px; }
+    }
 
     #progress-bar {
       background: var(--green);
@@ -282,6 +318,38 @@
     #letter-grid.icons { grid-template-columns: repeat(4, 1fr); }
     #letter-grid.icons .letter-pick-btn { font-size: 1.9rem; padding: 8px 0; }
     #letter-grid.icons .shape-icon { margin: 0 auto; }
+    /* A set of more than ten (the letters): seven a row */
+    #letter-grid.many { grid-template-columns: repeat(7, 1fr); }
+
+    /* Trace a name or word (the letter sets): a parent types it once */
+    #word-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      width: 100%;
+      max-width: 380px;
+    }
+    #word-row[hidden] { display: none; }
+    #word-row label {
+      flex: 1 0 100%;
+      font-size: 0.85rem;
+      color: #d8d8d8;   /* on the dark backdrop in every theme, as the promise is */
+    }
+    #word-input {
+      flex: 1;
+      min-width: 0;
+      min-height: 44px;
+      padding: 6px 10px;
+      font: inherit;
+      font-size: 1.1rem;
+      color: var(--text);
+      background: var(--panel);
+      border: 2px solid rgba(255,255,255,0.3);
+      border-radius: 8px;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    #word-input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 
     /* ── Celebration overlay ── */
     #celebration-overlay {
@@ -434,16 +502,17 @@
       text-transform: uppercase;
       margin-top: 6px;
     }
+    /* Four tiles in one row; on a phone held upright they narrow to share its width (four at 84 px
+       do not fit the 335 px inside a 375 px phone) and the names may take two lines */
     #set-options {
-      display: flex;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 84px));
       gap: 12px;
-      flex-wrap: wrap;
+      width: 100%;
       justify-content: center;
-      max-width: 380px;
     }
     /* One tile per set: its mark (as on the set button) over its name */
     .set-tile {
-      width: 84px;
       min-height: 76px;
       background: var(--panel);
       border: 3px solid rgba(255,255,255,0.25);
@@ -467,7 +536,13 @@
     .set-tile:active { transform: scale(0.93); }
     .set-mark { font-size: 1.5rem; line-height: 1; display: flex; gap: 4px; }
     .set-mark .shape-icon { display: inline-block; width: 0.9em; height: 0.9em; }
-    .set-name { font-size: 0.8rem; letter-spacing: 1px; color: var(--text); }
+    .set-name { font-size: 0.8rem; letter-spacing: 1px; color: var(--text); text-align: center; }
+    @media (max-width: 420px) {
+      #set-options { gap: 8px; }
+      .set-tile { padding: 6px 2px; }
+      .set-mark { font-size: 1.3rem; }
+      .set-name { font-size: 0.72rem; letter-spacing: 0; }
+    }
     /* A landscape phone: tighter, so Done stays on screen */
     @media (max-height: 480px) {
       #settings-overlay { gap: 8px; padding: 10px; }
@@ -537,6 +612,12 @@
   </div>
 </div>
 
+<!-- letter-tracer's one-time note (B11), shown only to its visitors who learned the old order, until OK -->
+<div id="shapes-note" role="note" hidden>
+  <p>New, 6 Dec 2026: E F I M N T Y d i j q u y now follow the order schools teach (start at the top, round part before the stick, dots last).</p>
+  <button class="btn" id="shapes-ok-btn">OK</button>
+</div>
+
 <!-- Canvas area -->
 <div id="canvas-wrap">
   <canvas id="guide-canvas"></canvas>
@@ -564,7 +645,12 @@
 <div id="grid-overlay" role="dialog" aria-modal="true" aria-labelledby="grid-title">
   <h2 id="grid-title">PICK A NUMBER</h2>
   <div id="letter-grid"></div>
-  <p id="promise">Every number is free. No ads, nothing to buy, no account. Nothing you do here is sent anywhere: settings stay on this device.</p>
+  <div id="word-row" hidden>
+    <label for="word-input">Your child's name or a word</label>
+    <input id="word-input" type="text" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false">
+    <button class="btn" id="word-btn">Trace it</button>
+  </div>
+  <p id="promise">Everything here is free. No ads, nothing to buy, no account. Nothing you do here is sent anywhere: settings stay on this device.</p>
   <button class="btn" id="grid-close-btn" style="margin-top:4px">Close</button>
 </div>
 
@@ -589,6 +675,7 @@
 
 <script>
 // ─── Constants ───────────────────────────────────────────
+const ALPHABET        = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const DIGITS          = '0123456789';
 const COVER_THRESHOLD = 0.80;    // Blocks mode: share of the letter the child must colour in
 const STROKE_DONE     = 0.85;    // Lines mode: share of a stroke traced, in order, to finish it
@@ -606,6 +693,74 @@ const CELEB_MESSAGES  = ['Amazing!','Great job!','Perfect!','Awesome!','You did 
 const RETRY_MESSAGES  = ['Stay on the line!','Almost! Try again','Follow the dots!'];
 const STORE_KEY       = 'numbertracer:v1';
 const LETTER_KEY      = 'lettertracer:v1';   // letter-tracer's settings, read once (mergeLetterTracer)
+const SHAPES_VERSION  = 1;       // letter stroke-order revision; a lower one seen shows the one-time note (B11, 2026-12-06)
+
+// ─── Letter paths (0–100 × 0–100 coordinate space) ───────
+// Each M sub-path is one stroke, in the order and direction schools teach (Little Wandle, HWT,
+// Zaner-Bloser, Neuhaus agree): stems first, bowls before their stem, dots last (letter-tracer's B11).
+// Capitals: each letter as one SVG path string (several strokes via M)
+const PATHS_UC = {
+  A: 'M50,5 L8,95 M50,5 L92,95 M22,62 L78,62',
+  B: 'M20,5 L20,95 M20,5 Q72,5 72,27 Q72,50 20,50 M20,50 Q76,50 76,72 Q76,95 20,95',
+  C: 'M85,18 Q82,5 50,5 Q8,5 8,50 Q8,95 50,95 Q82,95 85,82',
+  D: 'M20,5 L20,95 M20,5 Q88,5 88,50 Q88,95 20,95',
+  E: 'M20,5 L20,95 M20,5 L78,5 M20,50 L68,50 M20,95 L78,95',
+  F: 'M20,5 L20,95 M20,5 L78,5 M20,50 L68,50',
+  G: 'M85,18 Q82,5 50,5 Q8,5 8,50 Q8,95 50,95 Q82,95 85,82 L85,52 L54,52',
+  H: 'M20,5 L20,95 M80,5 L80,95 M20,50 L80,50',
+  I: 'M50,5 L50,95 M35,5 L65,5 M35,95 L65,95',
+  J: 'M72,5 L72,72 Q72,95 50,95 Q25,95 25,78',
+  K: 'M20,5 L20,95 M20,50 L80,5 M20,50 L80,95',
+  L: 'M20,5 L20,95 L80,95',
+  M: 'M12,5 L12,95 M12,5 L50,52 L88,5 L88,95',
+  N: 'M20,5 L20,95 M20,5 L80,95 L80,5',
+  O: 'M50,5 Q8,5 8,50 Q8,95 50,95 Q92,95 92,50 Q92,5 50,5',
+  P: 'M20,5 L20,95 M20,5 Q78,5 78,27 Q78,50 20,50',
+  Q: 'M50,5 Q8,5 8,50 Q8,95 50,95 Q92,95 92,50 Q92,5 50,5 M63,73 L90,96',
+  R: 'M20,5 L20,95 M20,5 Q78,5 78,27 Q78,50 20,50 M48,50 L85,95',
+  S: 'M82,18 Q82,5 50,5 Q12,5 12,28 Q12,50 50,50 Q88,50 88,72 Q88,95 50,95 Q18,95 18,82',
+  T: 'M50,5 L50,95 M8,5 L92,5',
+  U: 'M20,5 L20,68 Q20,95 50,95 Q80,95 80,68 L80,5',
+  V: 'M8,5 L50,95 L92,5',
+  W: 'M5,5 L28,95 L50,55 L72,95 L95,5',
+  X: 'M8,5 L92,95 M92,5 L8,95',
+  Y: 'M8,5 L50,50 M92,5 L50,50 L50,95',
+  Z: 'M8,5 L92,5 L8,95 L92,95',
+};
+// The capitals' common box (W is the widest, Q's tail the lowest)
+const UC_BOX = [5, 5, 95, 96];
+
+// Small letters: the x-height sits about y 28-82, ascenders reach y 5, descenders y 97
+const PATHS_LC = {
+  a: 'M78,30 Q78,18 50,18 Q18,18 18,50 Q18,82 50,82 Q78,82 78,65 M78,18 L78,82',
+  b: 'M22,5 L22,82 M22,55 Q22,18 50,18 Q80,18 80,50 Q80,82 50,82 Q22,82 22,65',
+  c: 'M80,35 Q80,18 50,18 Q18,18 18,50 Q18,82 50,82 Q80,82 80,65',
+  d: 'M78,30 Q78,18 50,18 Q18,18 18,50 Q18,82 50,82 Q78,82 78,65 M78,5 L78,82',
+  e: 'M18,48 L82,48 Q82,18 50,18 Q18,18 18,50 Q18,82 50,82 Q80,82 80,65',
+  f: 'M72,8 Q58,3 52,18 L52,82 M32,40 L68,40',
+  g: 'M78,28 Q78,12 50,12 Q20,12 20,42 Q20,68 50,68 Q78,68 78,42 L78,80 Q78,97 50,97 Q30,97 28,88',
+  h: 'M20,5 L20,82 M20,48 Q20,18 50,18 Q80,18 80,48 L80,82',
+  i: 'M50,27 L50,82 M50,8 L50,17',
+  j: 'M60,27 L60,82 Q60,97 40,97 Q25,97 25,88 M60,8 L60,17',
+  k: 'M20,5 L20,82 M20,48 L72,18 M42,40 L78,82',
+  l: 'M50,5 L50,82',
+  m: 'M15,28 L15,82 M15,50 Q15,18 40,18 Q58,18 58,48 L58,82 M58,50 Q58,18 78,18 Q90,18 90,48 L90,82',
+  n: 'M20,28 L20,82 M20,50 Q20,18 50,18 Q80,18 80,48 L80,82',
+  o: 'M50,18 Q18,18 18,50 Q18,82 50,82 Q82,82 82,50 Q82,18 50,18',
+  p: 'M20,28 L20,97 M20,52 Q20,18 50,18 Q80,18 80,50 Q80,82 50,82 Q20,82 20,65',
+  q: 'M80,30 Q80,18 50,18 Q20,18 20,50 Q20,82 50,82 Q80,82 80,65 M80,18 L80,97',
+  r: 'M20,28 L20,82 M20,48 Q20,24 55,20 L68,18',
+  s: 'M78,32 Q78,18 50,18 Q18,18 18,38 Q18,55 50,55 Q82,55 82,70 Q82,82 50,82 Q22,82 22,70',
+  t: 'M50,5 L50,82 M28,32 L68,32',
+  u: 'M20,28 L20,65 Q20,82 50,82 Q80,82 80,65 L80,28 M80,28 L80,82',
+  v: 'M15,28 L50,82 L85,28',
+  w: 'M10,28 L30,82 L50,55 L70,82 L90,28',
+  x: 'M15,20 L85,82 M85,20 L15,82',
+  y: 'M15,28 L50,68 M85,28 L50,68 L36,90 Q26,97 15,97',
+  z: 'M15,20 L85,20 L15,82 L85,82',
+};
+// The small letters' common box (w is the widest; ascenders at the top, p q g j y's tails the lowest)
+const LC_BOX = [10, 5, 90, 97];
 
 // ─── Number paths (0–100 × 0–100 coordinate space) ───────
 // Each M sub-path is one stroke, in the order and direction it is written (US vertical print
@@ -657,7 +812,20 @@ const SHAPE_BOX = [5, 5, 95, 95];
 //   mark()    what the set button and its tile show          color  the set button's colour
 //   itemLabel(i)  an item's spoken name                      icons  items are drawn from their paths
 //   count(i)  optional: [n, unit] for the ten frame after a star; a set without it shows no frame
+//   words     the picker offers word mode (a typed word, traced letter by letter in its own case)
 const SETS = {
+  upper: {
+    label: 'Capitals', noun: 'letter', color: 'var(--blue)', words: true,
+    items: [...ALPHABET], paths: PATHS_UC, box: UC_BOX,
+    mark: () => ['ABC'],
+    itemLabel: i => `Letter ${ALPHABET[i]}`,
+  },
+  lower: {
+    label: 'Small letters', noun: 'letter', color: 'var(--green)', words: true,
+    items: [...ALPHABET.toLowerCase()], paths: PATHS_LC, box: LC_BOX,
+    mark: () => ['abc'],
+    itemLabel: i => `Letter ${ALPHABET[i].toLowerCase()}`,
+  },
   numbers: {
     label: 'Numbers', noun: 'number', color: 'var(--orange)',
     items: [...DIGITS], paths: PATHS_DG, box: DIGIT_BOX,
@@ -831,6 +999,14 @@ function closeOverlay(id) {
 let currentSet    = 'numbers';   // the set on screen, a key of SETS; Settings and the set button switch
 const setPos      = Object.fromEntries(SET_IDS.map(id => [id, 0]));   // each set's own place in its items
 let lettersMerged = false;  // letter-tracer's stars have been added here (once; see loadPrefs)
+let placesMerged  = false;  // ...and its places (letter, word, note), which step 2 of N22 reads (once)
+let shapesSeen    = SHAPES_VERSION;  // letter stroke-order revision this visitor was told about (B11)
+
+// Word mode (the letter sets): a name or word a parent typed, traced letter by letter with the case as typed
+let word          = '';     // '' = none saved
+let wordPos       = 0;      // which letter of the word is up
+let wordOn        = false;  // ◀ ▶ move within the word; a star moves on to the next letter
+let wordTimer     = null;   // that move, after the star's message
 let isLineMode    = true;   // true = single-stroke paths, false = block letters
 let totalStars    = 0;
 let celebrated    = false;
@@ -889,22 +1065,54 @@ function loadPrefs() {
       if (Number.isInteger(n) && n >= 0 && n < SETS[id].items.length) setPos[id] = n;
     }
     lettersMerged = p.lettersMerged === true;
+    placesMerged  = p.placesMerged === true;
+    readWord(p, true);
+    if (Number.isInteger(p.strokeNote)) shapesSeen = p.strokeNote;
   } catch { /* private mode, blocked storage or a broken value: use defaults */ }
-  if (!lettersMerged) mergeLetterTracer(raw === null);
+  if (!lettersMerged || !placesMerged) mergeLetterTracer(raw === null);
+  if (wordOn) applyWordLetter();
+}
+
+// A saved word and the place in it, and (with takeOn) whether word mode was on, each only if valid
+function readWord(p, takeOn) {
+  if (typeof p.word !== 'string' || !/^[A-Za-z]{1,12}$/.test(p.word)) return;
+  word = p.word;
+  if (Number.isInteger(p.wordPos) && p.wordPos >= 0 && p.wordPos < word.length) wordPos = p.wordPos;
+  if (takeOn && typeof p.wordOn === 'boolean') wordOn = p.wordOn;
 }
 
 // letter-tracer (same origin) saved its settings under its own key. Its stars are added to these once,
-// and on a first visit here its theme, mode and size are taken too. Its key is left as it is. If it has
-// no key yet, this looks again next time.
+// and on a first visit here its theme, mode and size are taken too; its places land in their sets once
+// (mergeLetterPlaces). Its key is left as it is. If it has no key yet, this looks again next time.
 function mergeLetterTracer(firstVisit) {
   try {
     const lt = JSON.parse(localStorage.getItem(LETTER_KEY) || 'null');
     if (!lt || typeof lt !== 'object') return;
-    if (Number.isInteger(lt.stars) && lt.stars > 0) totalStars += lt.stars;
-    if (firstVisit) readLook(lt);
-    lettersMerged = true;
+    if (!lettersMerged) {
+      if (Number.isInteger(lt.stars) && lt.stars > 0) totalStars += lt.stars;
+      if (firstVisit) readLook(lt);
+      lettersMerged = true;
+    }
+    if (!placesMerged) {
+      mergeLetterPlaces(lt, firstVisit);
+      placesMerged = true;
+    }
     savePrefs();
   } catch { /* unreadable: leave it */ }
+}
+
+// letter-tracer kept one letter for both cases (`letter`), so it lands in capitals and small letters;
+// its word and place in it come too, and whether it told its visitor about B11's new stroke order
+// (`shapes`: a revision, not a set). On a first visit here, also the set it was on and its number.
+function mergeLetterPlaces(lt, firstVisit) {
+  const n = lt.letter;
+  if (Number.isInteger(n) && n >= 0 && n < ALPHABET.length) setPos.upper = setPos.lower = n;
+  if (!word) readWord(lt, firstVisit);   // a word typed here already stays
+  shapesSeen = Math.min(shapesSeen, Number.isInteger(lt.shapes) ? lt.shapes : 0);
+  if (!firstVisit) return;
+  currentSet = lt.digits === true ? 'numbers' : lt.upper === false ? 'lower' : 'upper';
+  const d = lt.digit;
+  if (Number.isInteger(d) && d >= 0 && d < DIGITS.length) setPos.numbers = d;
 }
 
 function savePrefs() {
@@ -913,7 +1121,8 @@ function savePrefs() {
       theme: activeThemeName, lineMode: isLineMode,
       size: sizeStepIndex, stars: totalStars,
       set: currentSet, pos: { ...setPos },
-      lettersMerged,
+      word, wordPos, wordOn, strokeNote: shapesSeen,
+      lettersMerged, placesMerged,
     }));
   } catch { /* not saved; the app still works */ }
 }
@@ -930,6 +1139,7 @@ function init() {
   loadPrefs();
   applyThemeVars(activeThemeName);
   syncControls();
+  document.getElementById('shapes-note').hidden = shapesSeen >= SHAPES_VERSION;
   resize();
   window.addEventListener('resize', debounce(resize, 120));
   watchPixelRatio();
@@ -958,6 +1168,11 @@ function init() {
   on('clear-btn', clearDrawing);
   on('grid-close-btn', closeGrid);
   on('settings-close-btn', closeSettings);
+  on('word-btn', traceWord);
+  document.getElementById('word-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); traceWord(); }
+  });
+  on('shapes-ok-btn', dismissShapesNote);
   // A click on the dimmed backdrop itself (not on its contents) closes the dialog
   on('grid-overlay', e => { if (e.target === e.currentTarget) closeGrid(); });
   on('settings-overlay', e => { if (e.target === e.currentTarget) closeSettings(); });
@@ -969,6 +1184,14 @@ function init() {
     if (e.key === 'Escape') { closeGrid(); closeSettings(); }
     if (e.key === 'Tab') trapTab(e);
   });
+}
+
+// The one-time stroke-order note: OK hides it for good and gives its room back to the canvas
+function dismissShapesNote() {
+  shapesSeen = SHAPES_VERSION;
+  savePrefs();
+  document.getElementById('shapes-note').hidden = true;
+  resize();
 }
 
 // A move to a monitor with another pixel ratio may not fire 'resize'
@@ -1111,6 +1334,7 @@ function renderLetter(keepInk = false) {
     inkLog = [];
     celebrated = false;
     cancelRetry();
+    clearTimeout(wordTimer);   // a new letter or Clear cancels a pending move along the word
     // A star's message and ten frame belong to the old number
     clearTimeout(messageTimer);
     hideMessage();
@@ -1131,14 +1355,31 @@ function renderLetter(keepInk = false) {
   updateProgress(false);   // a rescale may finish the letter, but only fresh ink earns the star
 }
 
-// The number (or shape) at the top
+// The item at the top (a letter, number or drawn shape), or in word mode the whole word with the
+// current letter marked, shrunk to fit
 function updateLetterDisplay() {
   const display = document.getElementById('letter-display');
   const set = curSet();
-  if (set.icons) display.replaceChildren(shapeIcon(getPathStr()));
-  else           display.textContent = getLetter();
-  display.setAttribute('aria-label', `${set.itemLabel(itemIndex())}: pick a ${set.noun}`);
+  display.style.fontSize = '';
+  display.classList.toggle('word', wordOn);
   display.title = `Pick a ${set.noun}`;
+  if (!wordOn) {
+    if (set.icons) display.replaceChildren(shapeIcon(getPathStr()));
+    else           display.textContent = getLetter();
+    display.setAttribute('aria-label', `${set.itemLabel(itemIndex())}: pick a ${set.noun}`);
+    return;
+  }
+  display.replaceChildren(...[...word].map((ch, i) => {
+    const span = document.createElement('span');
+    span.textContent = ch;
+    if (i === wordPos) span.className = 'cur';
+    return span;
+  }));
+  display.setAttribute('aria-label',
+    `Word ${word}, letter ${wordPos + 1} of ${word.length}: ${getLetter()}. Pick a letter`);
+  // Shrink the word until it fits the room the bar leaves it (12 wide letters on a 320 px phone need 7 px)
+  for (let px = 27; display.scrollWidth > display.clientWidth && px >= 7; px--)
+    display.style.fontSize = px + 'px';
 }
 
 function resetCoverage() {
@@ -1586,9 +1827,11 @@ function celebrate() {
   savePrefs();
   syncControls();
   spawnConfetti();
-  showMessage(pickRandom(CELEB_MESSAGES), false);
+  const lastOfWord = wordOn && wordPos === word.length - 1;
+  showMessage(lastOfWord ? `You wrote ${word}!` : pickRandom(CELEB_MESSAGES), false);
   if (curSet().count) showCount(...curSet().count(itemIndex()));
   messageTimer = setTimeout(fadeMessage, 1800);   // the ten frame stays until dismissCount
+  if (wordOn) wordTimer = setTimeout(() => stepWord(1), 1800);   // on to the next letter, or back to the first
 }
 
 // The star's message goes; its ten frame stays so the child can count the dots
@@ -1691,9 +1934,11 @@ function toggleMode() {
 
 function clearDrawing() { renderLetter(); }
 
-// Switches to a set (a key of SETS) where it was left: each set keeps its own place
+// Switches to a set (a key of SETS) where it was left: each set keeps its own place. Choosing a set
+// leaves word mode (the word stays saved), as picking a letter does
 function chooseSet(id) {
   currentSet = id;
+  wordOn = false;
   syncControls();
   savePrefs();
   renderLetter();
@@ -1707,14 +1952,16 @@ function nextSetId() {
 // The set button: the next set
 function cycleSet() { chooseSet(nextSetId()); }
 
-// ◀ ▶ wrap round the current set's items
+// ◀ ▶ wrap round the current set's items, or in word mode round the word
 function prevLetter() {
+  if (wordOn) return stepWord(-1);
   const n = curSet().items.length;
   setPos[currentSet] = (setPos[currentSet] - 1 + n) % n;
   savePrefs();
   renderLetter();
 }
 function nextLetter() {
+  if (wordOn) return stepWord(1);
   const n = curSet().items.length;
   setPos[currentSet] = (setPos[currentSet] + 1) % n;
   savePrefs();
@@ -1730,6 +1977,7 @@ function adjustSize(delta) {
 
 function pickLetter(idx) {
   setPos[currentSet] = idx;
+  wordOn = false;   // a single letter leaves word mode; the word stays saved
   savePrefs();
   closeGrid();
   renderLetter();
@@ -1743,6 +1991,7 @@ function buildLetterGrid() {
   const grid = document.getElementById('letter-grid');
   grid.replaceChildren();
   grid.classList.toggle('icons', !!set.icons);
+  grid.classList.toggle('many', set.items.length > 10);
   set.items.forEach((item, i) => {
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -1759,10 +2008,41 @@ function buildLetterGrid() {
 function openGrid() {
   document.getElementById('grid-title').textContent = `PICK A ${curSet().noun.toUpperCase()}`;
   buildLetterGrid();
+  document.getElementById('word-row').hidden = !curSet().words;   // word mode: the letter sets only
+  document.getElementById('word-input').value = word;
   openOverlay('grid-overlay', '.letter-pick-btn.active');
 }
 
 function closeGrid() { closeOverlay('grid-overlay'); }
+
+// ─── Word mode (the letter sets) ──────────────────────────
+// The current letter of the word picks the set by its case, and its place there
+function applyWordLetter() {
+  const ch = word[wordPos];
+  currentSet = ch === ch.toUpperCase() ? 'upper' : 'lower';
+  setPos[currentSet] = ALPHABET.indexOf(ch.toUpperCase());
+}
+
+// Moves along the word, wrapping at either end
+function stepWord(delta) {
+  wordPos = (wordPos + delta + word.length) % word.length;
+  applyWordLetter();
+  syncControls();
+  savePrefs();
+  renderLetter();
+}
+
+// "Trace it": keeps only A-Z and a-z, starts at the first letter; nothing left turns word mode off
+function traceWord() {
+  word = document.getElementById('word-input').value.replace(/[^A-Za-z]/g, '').slice(0, 12);
+  wordPos = 0;
+  wordOn = word !== '';
+  if (wordOn) applyWordLetter();
+  syncControls();
+  savePrefs();
+  closeGrid();
+  renderLetter();
+}
 
 // ─── Start ────────────────────────────────────────────────
 init();

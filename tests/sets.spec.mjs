@@ -3,22 +3,8 @@
 // saved settings keep the set and each set's place, reading the keys of before N22 and letter-tracer's
 // stars (once).
 import { test, expect } from './fixtures.mjs';
-import { loadApp, traceLetter, state, saved, countFrame, strokePoints, densify, mouseStroke, STORE_KEY, APP_URL } from './helpers.mjs';
+import { loadApp, traceLetter, state, saved, countFrame, strokePoints, densify, mouseStroke, seed, LETTER_KEY } from './helpers.mjs';
 
-const LETTER_KEY = 'lettertracer:v1';
-
-// Seeds both apps' saved settings (null leaves a key out) before the page's script runs, once per test
-async function seed(page, mine, letters) {
-  await page.addInitScript(([k, v, lk, lv]) => {
-    if (sessionStorage.getItem('__seeded')) return;
-    if (v !== null) localStorage.setItem(k, v);
-    if (lv !== null) localStorage.setItem(lk, lv);
-    sessionStorage.setItem('__seeded', '1');
-  }, [STORE_KEY, mine === null ? null : JSON.stringify(mine), LETTER_KEY,
-      letters === null ? null : (typeof letters === 'string' ? letters : JSON.stringify(letters))]);
-  await page.goto(APP_URL);
-  await page.waitForFunction(() => typeof strokes !== 'undefined' && guideCanvas.width > 0);
-}
 const reload = async page => {
   await page.reload();
   await page.waitForFunction(() => typeof strokes !== 'undefined' && guideCanvas.width > 0);
@@ -38,8 +24,10 @@ test.describe('registry', () => {
         count: typeof s.count,
       };
     }));
-    expect(sets.map(s => s.id)).toEqual(['numbers', 'shapes']);
+    expect(sets.map(s => s.id)).toEqual(['upper', 'lower', 'numbers', 'shapes']);
     expect(sets).toEqual([
+      { id: 'upper',   label: 'Capitals', noun: 'letter', n: 26, missing: [], box: true, mark: true, names: 26, count: 'undefined' },
+      { id: 'lower',   label: 'Small letters', noun: 'letter', n: 26, missing: [], box: true, mark: true, names: 26, count: 'undefined' },
       { id: 'numbers', label: 'Numbers', noun: 'number', n: 10, missing: [], box: true, mark: true, names: 10, count: 'function' },
       { id: 'shapes',  label: 'Shapes',  noun: 'shape',  n: 4,  missing: [], box: true, mark: true, names: 4,  count: 'function' },
     ]);
@@ -72,9 +60,10 @@ test.describe('Settings', () => {
     await expect(page.locator('#settings-overlay')).toHaveClass(/open/);
     await expect(page.locator('#set-title')).toHaveText('What to trace');
     const tiles = page.locator('.set-tile');
-    await expect(tiles).toHaveCount(2);
-    expect(await tiles.evaluateAll(ts => ts.map(t => t.dataset.set))).toEqual(['numbers', 'shapes']);
-    expect(await tiles.evaluateAll(ts => ts.map(t => t.getAttribute('aria-label')))).toEqual(['123 Numbers', 'Shapes']);
+    await expect(tiles).toHaveCount(4);
+    expect(await tiles.evaluateAll(ts => ts.map(t => t.dataset.set))).toEqual(['upper', 'lower', 'numbers', 'shapes']);
+    expect(await tiles.evaluateAll(ts => ts.map(t => t.getAttribute('aria-label'))))
+      .toEqual(['ABC Capitals', 'abc Small letters', '123 Numbers', 'Shapes']);
     await expect(page.locator('.set-tile.selected')).toHaveAttribute('data-set', 'shapes');
     await expect(page.locator('.set-tile[data-set="shapes"]')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('.set-tile[data-set="numbers"]')).toHaveAttribute('aria-pressed', 'false');
@@ -100,7 +89,7 @@ test.describe('Settings', () => {
     await expect(page.locator('#settings-btn')).toBeFocused();
     expect(await state(page)).toMatchObject({ set: 'shapes', letter: 'star', digitIndex: 6 });
     expect(await saved(page)).toMatchObject({ set: 'shapes', pos: { numbers: 6, shapes: 3 } });
-    await expect(page.locator('#set-btn')).toHaveAttribute('aria-label', 'Shapes: switch to numbers');
+    await expect(page.locator('#set-btn')).toHaveAttribute('aria-label', 'Shapes: switch to capitals');
   });
 
   test('the current set\'s tile closes Settings and keeps the ink', async ({ page }) => {
@@ -115,18 +104,28 @@ test.describe('Settings', () => {
     expect((await state(page)).inkLog).toBe(before);
   });
 
-  for (const [w, h] of [[667, 375], [320, 568]]) {
-    test(`at ${w}x${h} all of Settings, Done included, fits on the screen`, async ({ page }) => {
+  for (const [w, h] of [[667, 375], [320, 568], [375, 667]]) {
+    test(`at ${w}x${h} all of Settings, Done included, fits on the screen, the four tiles in one row`, async ({ page }) => {
       await page.setViewportSize({ width: w, height: h });
       await loadApp(page);
       await page.getByRole('button', { name: 'Settings' }).click();
       const r = await page.evaluate(() => {
         const ov = document.getElementById('settings-overlay');
         const done = document.getElementById('settings-close-btn').getBoundingClientRect();
-        return { scrolls: ov.scrollHeight > ov.clientHeight, bottom: done.bottom, H: innerHeight };
+        const tiles = [...document.querySelectorAll('.set-tile')].map(t => {
+          const b = t.getBoundingClientRect(), n = t.querySelector('.set-name');
+          return { top: Math.round(b.top), w: b.width, right: b.right, nameFits: n.scrollWidth <= n.clientWidth };
+        });
+        return { scrolls: ov.scrollHeight > ov.clientHeight, bottom: done.bottom, H: innerHeight, W: innerWidth, tiles };
       });
       expect(r.scrolls).toBe(false);
       expect(r.bottom).toBeLessThanOrEqual(r.H);
+      expect(new Set(r.tiles.map(t => t.top)).size).toBe(1);
+      for (const t of r.tiles) {
+        expect(t.w).toBeGreaterThanOrEqual(60);
+        expect(t.right).toBeLessThanOrEqual(r.W);
+        expect(t.nameFits).toBe(true);
+      }
     });
   }
 
@@ -143,7 +142,7 @@ test.describe('Settings', () => {
 });
 
 test('the set button cycles through every set in SETS order, each keeping its place', async ({ page }) => {
-  await loadApp(page, { pos: { numbers: 4, shapes: 1 } });
+  await loadApp(page, { pos: { upper: 2, lower: 5, numbers: 4, shapes: 1 } });
   const btn = page.locator('#set-btn');
   const ids = await page.evaluate(() => SET_IDS);
   const seen = [];
@@ -151,9 +150,17 @@ test('the set button cycles through every set in SETS order, each keeping its pl
     seen.push((await state(page)).set);
     await btn.click();
   }
-  expect(seen).toEqual([...ids, ids[0]]);
-  // Back on the second set after one more lap: still where it was
+  expect(ids).toEqual(['upper', 'lower', 'numbers', 'shapes']);
+  expect(seen).toEqual(['numbers', 'shapes', 'upper', 'lower', 'numbers']);
+  // One more lap: each set still where it was
   expect(await state(page)).toMatchObject({ set: 'shapes', letter: 'square', digitIndex: 4 });
+  await btn.click();
+  expect(await state(page)).toMatchObject({ set: 'upper', letter: 'C' });
+  await expect(btn).toHaveText('ABC');
+  await expect(btn).toHaveAttribute('aria-label', 'ABC capitals: switch to small letters');
+  await btn.click();
+  expect(await state(page)).toMatchObject({ set: 'lower', letter: 'f' });
+  await expect(btn).toHaveText('abc');
   await btn.click();
   expect(await state(page)).toMatchObject({ set: 'numbers', letter: '4' });
   await expect(btn).toHaveText('123');

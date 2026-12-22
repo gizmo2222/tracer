@@ -4,6 +4,7 @@ import path from 'node:path';
 
 export const APP_URL = pathToFileURL(path.resolve('index.html')).href;
 export const STORE_KEY = 'numbertracer:v1';
+export const LETTER_KEY = 'lettertracer:v1';   // letter-tracer's settings, which the app reads once
 
 // Opens the app. prefs (optional) are written to localStorage before the script runs.
 export async function loadApp(page, prefs) {
@@ -15,6 +16,19 @@ export async function loadApp(page, prefs) {
       }
     }, [STORE_KEY, typeof prefs === 'string' ? prefs : JSON.stringify(prefs)]);
   }
+  await page.goto(APP_URL);
+  await page.waitForFunction(() => typeof strokes !== 'undefined' && guideCanvas.width > 0);
+}
+
+// Seeds both apps' saved settings (null leaves a key out) before the page's script runs, once per test
+export async function seed(page, mine, letters) {
+  await page.addInitScript(([k, v, lk, lv]) => {
+    if (sessionStorage.getItem('__seeded')) return;
+    if (v !== null) localStorage.setItem(k, v);
+    if (lv !== null) localStorage.setItem(lk, lv);
+    sessionStorage.setItem('__seeded', '1');
+  }, [STORE_KEY, mine === null ? null : JSON.stringify(mine), LETTER_KEY,
+      letters === null ? null : (typeof letters === 'string' ? letters : JSON.stringify(letters))]);
   await page.goto(APP_URL);
   await page.waitForFunction(() => typeof strokes !== 'undefined' && guideCanvas.width > 0);
 }
@@ -58,6 +72,7 @@ export const state = page => page.evaluate(() => ({
   inkOn, inkOff, inkLog: inkLog.length, isLineMode, sizeStepIndex,
   // The set and each set's place (digitIndex, shapeIndex, isShapes: the names before the SETS registry)
   set: currentSet, digitIndex: setPos.numbers, shapeIndex: setPos.shapes, isShapes: currentSet === 'shapes',
+  upperIndex: setPos.upper, lowerIndex: setPos.lower,
 }));
 
 // Letter space (the number's 0-100 square) to client CSS px
