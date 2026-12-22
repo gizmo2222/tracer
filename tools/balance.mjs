@@ -1,8 +1,10 @@
-// Balance run: traces every number 0-9 in both modes, at several screen and letter sizes,
+// Balance run: traces every number 0-9 (or letter) in both modes, at several screen and letter sizes,
 // with good, wobbly, shifted, reversed, short, dot-tapping and scribbled traces, and logs each outcome.
 //
 //   node tools/balance.mjs --out <file.json> [--only phone,tablet] [--sizes 0,4,6] [--letters 019]
 //                          [--modes lines,blocks] [--seed 1]
+// --letters takes digits, capitals and small letters (`019Aab`), or one of digits (the default),
+// upper, lower or all.
 //
 // Loads index.html from disk (no server) in Chromium and drives the app's own startDraw / contDraw /
 // endDraw in the page, so a run of thousands of traces takes a few minutes. Writes the rows to --out
@@ -21,7 +23,9 @@ const VIEWPORTS = {
   'tablet':  { width: 768,  height: 1024, dpr: 2 },
   'desktop': { width: 1366, height: 768,  dpr: 1 },
 };
-const ALL = '0123456789';
+const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const ALL = '0123456789' + ABC + ABC.toLowerCase();
+const NAMED = { digits: ALL.slice(0, 10), upper: ABC, lower: ABC.toLowerCase(), all: ALL };
 
 function args(argv) {
   const out = {};
@@ -35,8 +39,8 @@ function args(argv) {
   for (const v of vps) if (!VIEWPORTS[v]) throw new Error(`unknown viewport: ${v}`);
   const sizes = (out.sizes || '0,2,4,6').split(',').map(Number);
   for (const s of sizes) if (!Number.isInteger(s) || s < 0 || s > 6) throw new Error(`bad size: ${s}`);
-  const letters = out.letters || ALL;
-  for (const c of letters) if (!ALL.includes(c)) throw new Error(`bad number: ${c}`);
+  const letters = NAMED[out.letters || 'digits'] || out.letters;
+  for (const c of letters) if (!ALL.includes(c)) throw new Error(`bad number or letter: ${c}`);
   const modes = (out.modes || 'lines,blocks').split(',');
   for (const m of modes) if (m !== 'lines' && m !== 'blocks') throw new Error(`bad mode: ${m}`);
   const seed = Number(out.seed || 1);
@@ -66,7 +70,7 @@ function summarise(rows) {
     lines.push(`  ${k.padEnd(24)} star ${(100 * star / g.length).toFixed(0).padStart(3)}%  retry ${(100 * retry / g.length).toFixed(0).padStart(3)}%  n=${g.length}${extra}`);
   }
   // Spikes: the letters that star least often where the thresholds bite
-  lines.push('', 'numbers starring least often (spikes):');
+  lines.push('', 'items starring least often (spikes):');
   for (const [mode, scenario, param] of [['lines', 'wobble', 25], ['lines', 'shift', 20], ['blocks', 'colour', 45], ['blocks', 'overshoot', 10]]) {
     const by = {};
     for (const r of rows) if (r.mode === mode && r.scenario === scenario && r.param === param) (by[r.letter] ||= []).push(r.star);

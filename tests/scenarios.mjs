@@ -12,7 +12,9 @@ export function simulateLetter({ letter, lines, seed, only }) {
     t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
   isLineMode = lines;
-  currentSet = 'numbers'; setPos.numbers = +letter;
+  // A digit, a capital or a small letter, each in its own set
+  currentSet = /\d/.test(letter) ? 'numbers' : letter === letter.toUpperCase() ? 'upper' : 'lower';
+  setPos[currentSet] = curSet().items.indexOf(letter);
   renderLetter();
   const W = guideCanvas.width / dpr, H = guideCanvas.height / dpr;
 

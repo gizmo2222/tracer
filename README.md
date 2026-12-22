@@ -1,16 +1,16 @@
 # Number Tracer
 
-A number-tracing app for young children: the digits 0 to 9, and a second set of shapes (circle, square, triangle, star). One HTML file, no build step, no server code. Works with a finger on a phone or tablet, or with a mouse.
+A tracing app for young children: capital letters, small letters, the digits 0 to 9, and shapes (circle, square, triangle, star), with a trace-your-own-word mode on the letters. One HTML file, no build step, no server code. Works with a finger on a phone or tablet, or with a mouse.
 
-It is a sibling of [letter-tracer](../letter-tracer) and runs on the same engine (stroke detection, the two modes, scoring, themes), with the letters, the case button and word mode taken out.
+It is becoming **Tracer** (N22, [docs/MERGE.md](docs/MERGE.md)): [letter-tracer](../letter-tracer)'s letters, word mode and stroke order were brought into this app's engine in step 2; the rename and redirects are step 3.
 
 Live at **[metacrystal.com/number-tracer.html](https://metacrystal.com/number-tracer.html)**.
 
-Every number is free. No ads, nothing to buy, no account, and nothing you do is sent anywhere: settings are kept in the browser's localStorage on the device, and the page's Content-Security-Policy blocks every connection. The number picker says so in one line.
+Everything here is free. No ads, nothing to buy, no account, and nothing you do is sent anywhere: settings are kept in the browser's localStorage on the device, and the page's Content-Security-Policy blocks every connection. The picker says so in one line.
 
 ## How it plays
 
-Pick a number (tap the big number at the top, or use ◀ ▶), then trace it. What to trace is chosen in **⚙ Settings** (a big tile per set, above the colour themes), or with the **123** button at the top, which steps to the next set (the shapes, where it shows ○△) and round again; each set keeps its place. A star and confetti mean the number was traced well, and a **ten frame** (two rows of five boxes) shows that many dots, so the child can count them: 3 shows three dots, 0 shows an empty frame. After a shape the frame counts its corners (a square 4, a triangle 3, the star's 5 points, and none for the circle). The message fades after a moment; the ten frame stays until the child taps anywhere, starts tracing again or moves to another number.
+Pick a letter, number or shape (tap the big one at the top, or use ◀ ▶), then trace it. What to trace is chosen in **⚙ Settings** (a big tile per set, above the colour themes: ABC Capitals, abc Small letters, 123 Numbers, Shapes), or with the set button at the top, which steps to the next set in that order and round again; each set keeps its place. The letters have no ten frame: a star and confetti only. A star and confetti mean the number was traced well, and a **ten frame** (two rows of five boxes) shows that many dots, so the child can count them: 3 shows three dots, 0 shows an empty frame. After a shape the frame counts its corners (a square 4, a triangle 3, the star's 5 points, and none for the circle). The message fades after a moment; the ten frame stays until the child taps anywhere, starts tracing again or moves to another number.
 
 **Lines mode** (default) teaches the strokes:
 
@@ -27,18 +27,19 @@ Pick a number (tap the big number at the top, or use ◀ ▶), then trace it. Wh
 
 | Control | What it does |
 |---|---|
-| ⚙ | Settings: what to trace (Numbers, Shapes) and the colour theme (Night, Paper, Chalk, Candy). A tap on a tile or a swatch applies it and closes Settings |
-| **123** / **○△** | The next set (numbers, shapes, then numbers again) |
-| ◀ ▶, or tap the number | Change number (wraps from 9 to 0) or shape (wraps from the star to the circle) |
+| ⚙ | Settings: what to trace (Capitals, Small letters, Numbers, Shapes: four tiles in one row, narrower on a phone held upright) and the colour theme (Night, Paper, Chalk, Candy). A tap on a tile or a swatch applies it and closes Settings |
+| **ABC** / **abc** / **123** / **○△** | The next set (capitals, small letters, numbers, shapes, then capitals again) |
+| ◀ ▶, or tap the item | Change letter (wraps from Z to A), number (from 9 to 0) or shape (from the star to the circle) |
+| **Trace it** (in the picker of a letter set) | Type your child's name or a word (letters only, up to 12) and they trace it letter by letter, capitals and small letters as typed: each letter puts its own set on screen. ◀ ▶ move within the word, a star moves on to the next letter, and the last one says "You wrote ...!". Picking a single letter, or another set (set button or Settings), leaves the word but keeps it; an empty box forgets it |
 | **− / +** | Make the number smaller or bigger (the drawing scales with it). Each size is a share of the screen's tighter side, measured on the digits themselves, so on a narrow phone a number uses most of the width |
 | **Lines / Blocks** | Switch mode |
 | **Clear** | Start the number again |
 
-The theme, mode, size, set, each set's place and the star count are saved in the browser (localStorage key `numbertracer:v1`: `set` and `pos`, such as `{ "numbers": 7, "shapes": 2 }`) and come back next visit. Settings saved before the sets came in (`shapes`, `digit`, `shape`) are still read. If letter-tracer (same site) has saved settings, its stars are added here once (`lettersMerged` records it), and on a first visit its theme, mode and size are taken too; its own key is left as it is. Rotating a tablet or resizing the window keeps what's been drawn.
+The theme, mode, size, set, each set's place, the word and the star count are saved in the browser (localStorage key `numbertracer:v1`: `set` and `pos`, such as `{ "upper": 4, "lower": 4, "numbers": 7, "shapes": 2 }`, and `word`, `wordPos`, `wordOn`) and come back next visit. Settings saved before the sets came in (`shapes`, `digit`, `shape`) are still read. If letter-tracer (same site) has saved settings, they are read once and its own key is left as it is: its stars are added here (`lettersMerged`), and its places land in their sets (`placesMerged`): its one letter in both letter sets, and its word. On a first visit here its theme, mode, size, set (capitals, small letters or numbers), number and word mode are taken too. Rotating a tablet or resizing the window keeps what's been drawn.
 
 ### Sets
 
-Every set is one entry in `SETS`, in the order the **123** button steps through them and Settings shows their tiles: its name, what one item is called, its items in picker order, their paths, the box the set is fitted by, the mark on its button and tile, each item's spoken name, and (optionally) what the ten frame counts after a star. The engine reads the current set from there only, so a new set (letters next, animals later) is a new entry and its paths.
+Every set is one entry in `SETS`, in the order the **123** button steps through them and Settings shows their tiles: its name, what one item is called, its items in picker order, their paths, the box the set is fitted by, the mark on its button and tile, each item's spoken name, and (optionally) what the ten frame counts after a star. The engine reads the current set from there only, so a new set (animals next, N23) is a new entry and its paths. `words: true` offers word mode in a set's picker (the two letter sets).
 
 ## Tuning
 
@@ -58,6 +59,30 @@ The constants at the top of the script (the same values as letter-tracer):
 | `DETECT_MIN` | 12 | ...but never under this (CSS px) |
 
 "Letter" in the code and this table means the number on screen: the engine's names are kept from letter-tracer so changes can be carried between the two.
+
+## Letter shapes and stroke order
+
+Each letter is an SVG path in a 0–100 square (`PATHS_UC` for capitals, `PATHS_LC` for small letters), drawn by hand and brought across from letter-tracer unchanged. Each `M` starts a new stroke, and the strokes are traced in the order and direction they're written, so **the path data is the stroke order**. Small letters keep their place on the writing lines: the x-height sits about y 28–82, ascenders reach y 5 and descenders y 97, and the set is fitted by its common box (`LC_BOX`), so an a is shorter than a b. `tests/letters.spec.mjs` pins every letter's stroke start points (`LETTER_STARTS`), so a change to a letter's strokes changes that table and this section together.
+
+**Style:** vertical print manuscript ("ball-and-stick"). The order is the one every school scheme read agrees on (Little Wandle, Handwriting Without Tears, Zaner-Bloser, Neuhaus): start at the top, straight strokes go down, the round part comes before the stick, dots last.
+
+**Changed 6 Dec 2026 (letter-tracer's B11):** 13 letters were changed to that order: E F I M N T Y start with the stem or from the top (no stroke goes up an arm), d and q draw the round part before the stick, i and j put the dot last, and u ends with a down stroke. G is unchanged: schemes differ on its bar. letter-tracer's visitors with settings saved before then (its `shapes` revision below `SHAPES_VERSION`) see a one-time note above the canvas, dated, until they press OK (`strokeNote` in the saved settings here); new visitors never see it. The per-letter evidence, scheme by scheme, is in [docs/research/letter-stroke-order.md](docs/research/letter-stroke-order.md) (letter-tracer's check C1).
+
+| Letters | Strokes here |
+|---|---|
+| E F | Stem down first, then the bars from the stem, top to bottom |
+| I | Stem down, then the top bar, then the bottom bar |
+| M N | Stem down, then from the top again: M down to the middle and up and down the right side; N the slant down and up the right side |
+| T | Stem down, then the bar across the top |
+| Y | Left arm down to the middle, then the right arm down and on down the stem |
+| d q | The round part (from the upper right, anticlockwise) before the stick down |
+| i j | The stick down, then the dot last |
+| u | Down, round and up the right side, then down the right side again |
+| y | Left arm down, then the right arm down through the middle and the tail |
+| C G O Q S, a c g o s | From the top (the upper right, or the top centre for O and o), round anticlockwise first; Q's tail after its O |
+| e | Across the middle bar first, then up and round anticlockwise |
+
+The other letters start at the top and draw the stem (or A's left slant) before the strokes that join it; each one's start points are in `LETTER_STARTS`.
 
 ## Number shapes and stroke order
 

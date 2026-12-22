@@ -47,6 +47,19 @@ const STATES = {
   'square-blocks':   { prefs: { set: 'shapes', pos: { shapes: 1 }, lineMode: false }, run: 'traceTouch' },
   'triangle-blocks': { prefs: { set: 'shapes', pos: { shapes: 2 }, lineMode: false }, run: 'traceTouch' },
   'star-blocks':     { prefs: { set: 'shapes', pos: { shapes: 3 }, lineMode: false }, run: 'traceTouch' },
+  // Letters (N22 step 2): both sets, their picker with the word box, word mode, B11's note, Settings
+  'upper-main':  { prefs: { set: 'upper', pos: { upper: 6 } } },
+  'lower-main':  { prefs: { set: 'lower', pos: { lower: 6 } } },
+  'upper-grid':  { prefs: { set: 'upper' }, run: () => openGrid() },
+  'lower-grid':  { prefs: { set: 'lower', theme: 'Paper' }, run: () => openGrid() },
+  'word':        { prefs: { word: 'Sam', wordPos: 1, wordOn: true } },
+  'word-long':   { prefs: { word: 'Christabella', wordPos: 3, wordOn: true } },
+  'note':        { prefs: { set: 'upper', strokeNote: 0 } },
+  'letters-settings': { prefs: { set: 'lower' }, run: () => openSettings() },
+  'A':           { prefs: { set: 'upper' }, run: 'traceTouch' },
+  'g':           { prefs: { set: 'lower', pos: { lower: 6 } }, run: 'traceTouch' },
+  'A-blocks':    { prefs: { set: 'upper', lineMode: false }, run: 'traceTouch' },
+  'g-blocks':    { prefs: { set: 'lower', pos: { lower: 6 }, lineMode: false }, run: 'traceTouch' },
 };
 
 // One finger traces every stroke of the path on screen, in order, with touch events (the app's own

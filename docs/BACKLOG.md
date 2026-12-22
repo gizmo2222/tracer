@@ -29,7 +29,7 @@ needs-decision (Nick's call, settings or hands), done, blocked.
 | N19 | Lines numbers are small on a phone (the 0 fills about 45% of the width at the default size; Blocks looks bigger at the same setting) | review 2026-12-17 | S | 1 | done (digits fitted to the screen; the 0 fills about 62%) |
 | N20 | Accessibility: the mode button's aria-label hides its visible Lines/Blocks text; dialogs have no focus trap; `user-scalable=no` blocks pinch zoom | review 2026-12-17 | S | 1 | done |
 | N21 | Blocks: colouring the 1 in rows that overshoot each edge by 10 px stars only a third of the time (balance run); thin bands punish overshoot | balance 2026-12-17 | S | 1 | decided against (Nick: one pass along the 1 already stars) |
-| N22 | Merge letter-tracer into this app: one app whose set (capitals, small letters, numbers, shapes, later more) is chosen in Settings; design in [MERGE.md](MERGE.md) | Nick 2026-12-21 | L | 3 | todo: step 1 done 2026-12-21, merged to main 2026-12-22 (e57cbef, 232 tests pass) (`SETS` registry, ⚙ Settings with set tiles, the 123 button cycles the sets, prefs `set`/`pos` with the old keys read and letter-tracer's stars merged once); next step 2, the letters and word mode (design approved 2026-12-21: Tracer, Settings plus a set button, redirect old pages, archive letter-tracer) |
+| N22 | Merge letter-tracer into this app: one app whose set (capitals, small letters, numbers, shapes, later more) is chosen in Settings; design in [MERGE.md](MERGE.md) | Nick 2026-12-21 | L | 3 | todo: step 1 done 2026-12-21, merged to main 2026-12-22 (e57cbef) (`SETS` registry, ⚙ Settings with set tiles, the set button cycles the sets, prefs `set`/`pos`, letter-tracer's stars merged once); step 2 done 2026-12-22 on branch `claude/n22-step2-letters-7a2fc9` (capitals and small letters as sets, B11's stroke order and its one-time note, word mode, letter-tracer's places merged once, four Settings tiles in one row on a phone; MERGE.md "Step 2"); next step 3, rename to Tracer, redirects and deploy, each with Nick's OK (design approved 2026-12-21) |
 | N23 | Animals as a set: outlines a young child can trace in a few strokes, drawn by hand in the 0-100 square | Nick 2026-12-21 | M | 2 | todo (after N22) |
 
 ## Decisions (Nick, 2026-12-16)
@@ -90,6 +90,21 @@ Open metacrystal.com/number-tracer.html after the deploy. On each device:
    way round should colour nothing in.
 10. The star in one line is the hardest: note whether a child can follow it, or loses the way at the
     crossings. Try Blocks on the star and the triangle too, and the shape picker (tap the shape at the top).
+
+11. Letters (N22 step 2; on the deployed Tracer page once step 3 is live): tap ⚙. The four tiles (ABC
+    Capitals, abc Small letters, 123 Numbers, Shapes) sit in one row on the phone held upright, every name
+    readable, each easy to hit. Pick each tile once; then tap the set button at the top: it steps ABC, abc,
+    123, ○△ and round again, each set where you left it.
+12. Trace a few capitals and small letters in Lines (try E, M, d, i, j, g, y), each from the pulsing dot:
+    each earns a star. Then a few in Blocks. Small letters sit on the line: a is shorter than b, and g's
+    tail hangs below.
+13. Word mode: on a letter set, tap the letter at the top, type your child's name in the box and tap
+    **Trace it**. The name shows at the top with the current letter underlined, a star moves on to the next
+    letter, and the last one says "You wrote ...!". ◀ ▶ move within the name. A long name (try 12 letters)
+    still fits between the arrows on the phone. Tapping the set button leaves the name (it stays in the box).
+14. If this phone or tablet used letter-tracer before: the letter and name it was on come back on the
+    letter sets, its stars are added, and (only if it was used before 6 Dec 2026) a dated note about the
+    new stroke order shows once above the letter until you tap OK.
 
 Report what failed and on which device; the row closes when every step passes.
 

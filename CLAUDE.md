@@ -1,13 +1,14 @@
 # Number Tracer
 
-A number-tracing app for young children: the digits 0 to 9, and a second set of shapes (circle, square,
-triangle, star; N9), with a finger on a phone or tablet, or a mouse. It is becoming Tracer, one app for
-letters, numbers and shapes (N22, `docs/MERGE.md`): step 1, the `SETS` registry and Settings, is in.
+A tracing app for young children: capital and small letters (with word mode), the digits 0 to 9, and
+shapes (circle, square, triangle, star; N9), with a finger on a phone or tablet, or a mouse. It is becoming
+Tracer, one app for letters, numbers and shapes (N22, `docs/MERGE.md`): step 1 (the `SETS` registry and
+Settings) and step 2 (letter-tracer's letters, B11 note and word mode) are in; step 3 renames and deploys.
 One file, `index.html`: CSS, markup and one classic `<script>`. No build step, no dependencies, no server code.
 How it plays, the tuning constants and the source for each digit's strokes are in `README.md`.
 
-It is a sibling of `F:\dev\letter-tracer` and runs on a copy of that app's engine (stroke detection, Lines and
-Blocks modes, scoring, themes, CSP) with the letters, case button, word mode and stroke-order note taken out.
+It began as a sibling of `F:\dev\letter-tracer`, on a copy of that app's engine (stroke detection, Lines and
+Blocks modes, scoring, themes, CSP); step 2 of N22 brought its letters and word mode back in.
 letter-tracer is read-only from here: never edit, commit in or deploy that repo. The engine's names are kept
 (`renderLetter`, `getLetter`, `letterTransform`, `.letter-pick-btn`): "letter" in the code means the number
 on screen, so a fix can be carried between the two by name. Live at metacrystal.com/number-tracer.html.
@@ -54,7 +55,8 @@ The tools (mutation check, balance run, screenshots) are in `tools/README.md`.
 Rules the tests hold you to: the README's tuning table is pinned to the constants (change both); each
 digit's stroke start points are pinned in `tests/digits.spec.mjs` (`STARTS`), so a change to `PATHS_DG`
 changes that table and the README's sources table together, and likewise `PATHS_SH` with
-`SHAPE_STARTS` in `tests/shapes.spec.mjs` and the README's shapes table; a line a mutant targets keeps its `find` text in
+`SHAPE_STARTS` in `tests/shapes.spec.mjs` and the README's shapes table, and `PATHS_UC` / `PATHS_LC` with
+`LETTER_STARTS` in `tests/letters.spec.mjs` and the README's letters section; a line a mutant targets keeps its `find` text in
 step (`tests/tools.spec.mjs` fails otherwise); the CSP meta in `index.html` names the script's SHA-256, so
 after any edit to the script run `node tools/csp-hash.mjs --fix` (a test fails otherwise).
 
@@ -71,8 +73,9 @@ metacrystal.com Projects and Steven pages link to it (repo `F:\dev\metacrystal-s
 
 ## How the code fits together
 
-- Sets are data (N22, design in `docs/MERGE.md`): `SETS` has one entry per set (now `numbers` and
-  `shapes`), each with its items, paths, box, noun, mark, item names and optional ten-frame `count`.
+- Sets are data (N22, design in `docs/MERGE.md`): `SETS` has one entry per set (now `upper`, `lower`,
+  `numbers` and `shapes`), each with its items, paths, box, noun, mark, item names, optional ten-frame
+  `count` and `words` (word mode in the picker; `traceWord`, `stepWord`, `applyWordLetter`).
   `currentSet` and `setPos` (each set's place) pick the item; `getLetter`, `getPathStr`, `letterBox`,
   `itemNoun`, the picker, ◀ ▶ and `celebrate` read the set through `curSet()` with no per-set case. Settings
   (`openSettings`) shows a tile per set above the theme swatches; the set button cycles (`cycleSet`).
@@ -80,8 +83,9 @@ metacrystal.com Projects and Steven pages link to it (repo `F:\dev\metacrystal-s
   `SHAPES`); `letterTransform` fits the set's box (`DIGIT_BOX`, `SHAPE_BOX`), not the whole square, to the
   canvas. Each `M` sub-path is one stroke, in writing order and
   direction (Handwriting Without Tears numerals), so the path data is the stroke order.
-- Prefs (`loadPrefs`) read `set` and `pos`, the keys of before N22 (`shapes`, `digit`, `shape`), and add
-  letter-tracer's stars from `lettertracer:v1` once (`mergeLetterTracer`, recorded as `lettersMerged`).
+- Prefs (`loadPrefs`) read `set`, `pos` and the word, the keys of before N22 (`shapes`, `digit`, `shape`),
+  and read `lettertracer:v1` once: its stars (`lettersMerged`) and its places (`mergeLetterPlaces`,
+  `placesMerged`). Its B11 revision decides the one-time stroke-order note (`strokeNote` here).
 - Two stacked canvases: `guide-canvas` (the number, guide, start dot) and `draw-canvas` (the child's ink).
 - The child's ink is logged in the 0-100 square (`inkLog`) so resizes, rotation, size and theme changes
   redraw it with `replayInk` instead of losing it.
