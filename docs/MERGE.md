@@ -83,8 +83,9 @@ is read-only from here. Status: approved by Nick on 2026-12-21 with the choices 
 
 - letter-tracer's open rows (its `docs/BACKLOG.md`): B2 is in N5's step 12, B6 in N5's step 7; B4 and B8
   lapse with its deploy workflow. CLAUDE.md now calls letter-tracer an archived, read-only source.
-- GitHub (each with Nick's OK): disable its deploy workflow first, so no push can overwrite the
-  letter-tracer.html redirect; then a "moved to Tracer" README note; then `gh repo archive`.
+- GitHub, each with Nick's OK: its deploy workflow disabled first, so no push could overwrite the
+  letter-tracer.html redirect; a "moved to Tracer" README note pushed (ea71d70, no run started, the
+  redirect unchanged); then `gh repo archive gizmo2222/letter-tracer`.
 
 ## Step 3: what was built (2026-12-22)
 
