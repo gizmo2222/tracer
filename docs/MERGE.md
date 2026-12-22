@@ -3,7 +3,16 @@
 Nick, 2026-12-21: "merge letter and number tracer and just allow the tracing set to be chosen from the
 settings, letters, numbers, shapes, animals, whatever we want to add. There's really no reason for them to
 be separate." This reverses the 2026-12-16 decision that number-tracer is a sibling app and letter-tracer
-is read-only from here. Status: design, waiting for Nick's approval. Nothing is built yet.
+is read-only from here. Status: approved by Nick on 2026-12-21 with the choices below. Nothing is built yet.
+
+## Nick's choices (2026-12-21)
+
+- Home: this repo (number-tracer), renamed. The app is **Tracer**: page metacrystal.com/tracer.html, repo
+  `gizmo2222/tracer`.
+- Choosing the set: in **Settings, plus a top-bar button** that cycles through the sets for a quick switch
+  (point 3 below, amended).
+- Old pages: `letter-tracer.html` and `number-tracer.html` redirect to the new page with their set
+  preselected, the site's links are updated, and the letter-tracer repo is archived.
 
 ## Where things stand
 
@@ -20,8 +29,8 @@ is read-only from here. Status: design, waiting for Nick's approval. Nothing is 
 
 1. **One app, built in this repo.** Its engine already has every fix and a second set, so porting the
    letters (`PATHS_UC`, `PATHS_LC`, B11's stroke order) and word mode across is the smaller job. Porting six
-   days of engine fixes back into letter-tracer would be bigger. Rename the repo and the app to a general
-   name (GitHub keeps a redirect from the old name).
+   days of engine fixes back into letter-tracer would be bigger. Rename the repo and the app to Tracer
+   (GitHub keeps a redirect from the old name).
 2. **Sets are data.** One `SETS` registry replaces `isShapes` and the `DIGITS` / `SHAPES` special cases:
 
    ```js
@@ -37,13 +46,13 @@ is read-only from here. Status: design, waiting for Nick's approval. Nothing is 
    Adding animals later means adding one entry and its paths, with no engine change. `count` is optional:
    the ten frame shows only for sets that have one.
 3. **The set is chosen in Settings.** The 🎨 button becomes ⚙ Settings, a dialog with "What to trace" (big
-   tiles: ABC, abc, 123, shapes) above the theme swatches. The top-bar set button (letter-tracer's case
-   button, N9's 12 / ○△ button) goes away, so the top bar stays as it is on a phone. Word mode stays in the
-   picker of the two letter sets.
+   tiles: ABC, abc, 123, shapes) above the theme swatches. The top-bar set button stays as well (Nick's
+   choice): it cycles through the sets in `SETS` order and shows the current set's label, like N9's
+   12 / ○△ button. Word mode stays in the picker of the two letter sets.
 4. **Saved settings carry over.** A new key holds `set` and each set's own position. On the first visit it
    reads `lettertracer:v1` and `numbertracer:v1` (same origin, so both are readable): their stars are added
    together and the rest is taken from whichever exists. The old keys are left as they are.
-5. **One page, old links still work.** The app is served at a new page. `letter-tracer.html` and
+5. **One page, old links still work.** The app is served at metacrystal.com/tracer.html. `letter-tracer.html` and
    `number-tracer.html` become one-line redirects to it with the set preselected (`?set=upper`,
    `?set=numbers`), so bookmarks and the site's links keep working. The metacrystal.com Projects and Steven
    pages then link to the new page. Deploy stays `tools/deploy.ps1`.
