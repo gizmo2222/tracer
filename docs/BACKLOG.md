@@ -29,6 +29,8 @@ needs-decision (Nick's call, settings or hands), done, blocked.
 | N19 | Lines numbers are small on a phone (the 0 fills about 45% of the width at the default size; Blocks looks bigger at the same setting) | review 2026-12-17 | S | 1 | done (digits fitted to the screen; the 0 fills about 62%) |
 | N20 | Accessibility: the mode button's aria-label hides its visible Lines/Blocks text; dialogs have no focus trap; `user-scalable=no` blocks pinch zoom | review 2026-12-17 | S | 1 | done |
 | N21 | Blocks: colouring the 1 in rows that overshoot each edge by 10 px stars only a third of the time (balance run); thin bands punish overshoot | balance 2026-12-17 | S | 1 | decided against (Nick: one pass along the 1 already stars) |
+| N22 | Merge letter-tracer into this app: one app whose set (capitals, small letters, numbers, shapes, later more) is chosen in Settings; design in [MERGE.md](MERGE.md) | Nick 2026-12-21 | L | 3 | needs-decision (design waiting for Nick's approval) |
+| N23 | Animals as a set: outlines a young child can trace in a few strokes, drawn by hand in the 0-100 square | Nick 2026-12-21 | M | 2 | todo (after N22) |
 
 ## Decisions (Nick, 2026-12-16)
 
@@ -56,6 +58,8 @@ needs-decision (Nick's call, settings or hands), done, blocked.
 ## Decisions (Nick, 2026-12-21)
 
 - N9: build the shapes set ("build it").
+- N22: merge letter-tracer and number-tracer, with the set chosen in Settings ("there's really no reason
+  for them to be separate"). This reverses the 2026-12-16 decision to keep a sibling app.
 
 ## N5 checklist (Nick, on a real phone and a tablet)
 
