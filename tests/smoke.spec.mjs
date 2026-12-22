@@ -21,8 +21,8 @@ test('no CSP violation on load or from the buttons, no on* attributes, and inlin
   }
   await page.click('#letter-display');
   await page.click('#grid-close-btn');
-  await page.click('#theme-btn');
-  await page.click('#theme-close-btn');
+  await page.click('#settings-btn');
+  await page.click('#settings-close-btn');
   await page.click('#letter-display');
   await page.mouse.click(5, 5);                       // the backdrop closes the picker
   await expect(page.locator('#grid-overlay')).not.toHaveClass(/open/);

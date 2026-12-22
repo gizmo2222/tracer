@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vwT+xP6UBD13GSTa/NiWppFO9WLHwjDMURBuJUsN09c='; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+H3oJ7f/GFd5vsogB77o6A8LEf2R7+sPI54rbfoKobo='; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
   <meta name="description" content="Trace the numbers 0 to 9 with a finger or a mouse. Every number is free, with no ads, nothing to buy and no account, and nothing you do is sent anywhere.">
   <title>Number Tracer</title>
   <style>
@@ -83,13 +83,13 @@
     }
     .btn:active { transform: scale(0.93); }
     .btn:focus-visible, .arrow-btn:focus-visible, #letter-display:focus-visible,
-    .letter-pick-btn:focus-visible, .theme-swatch:focus-visible {
+    .letter-pick-btn:focus-visible, .theme-swatch:focus-visible, .set-tile:focus-visible {
       outline: 3px solid var(--gold);
       outline-offset: 2px;
     }
 
     #topbar .btn { flex-shrink: 0; }
-    /* The set button: numbers or shapes (as letter-tracer's case button) */
+    /* The set button: cycles through the sets in SETS, showing the current set's mark */
     #set-btn { min-width: 56px; padding: 7px 10px; font-size: 1.05rem; }
     /* A shape drawn from its own path (top bar, picker, set button), in the text colour */
     .shape-icon { display: block; width: 1em; height: 1em; overflow: visible; }
@@ -278,10 +278,10 @@
       color: #fff;
     }
     .letter-pick-btn:active { transform: scale(0.9); }
-    /* Shapes: four bigger buttons in one row */
-    #letter-grid.shapes { grid-template-columns: repeat(4, 1fr); }
-    #letter-grid.shapes .letter-pick-btn { font-size: 1.9rem; padding: 8px 0; }
-    #letter-grid.shapes .shape-icon { margin: 0 auto; }
+    /* A set drawn as icons (the shapes): four bigger buttons a row */
+    #letter-grid.icons { grid-template-columns: repeat(4, 1fr); }
+    #letter-grid.icons .letter-pick-btn { font-size: 1.9rem; padding: 8px 0; }
+    #letter-grid.icons .shape-icon { margin: 0 auto; }
 
     /* ── Celebration overlay ── */
     #celebration-overlay {
@@ -407,8 +407,8 @@
       50%       { transform: scale(1.5); opacity: 0.4; }
     }
 
-    /* ── Theme overlay ── */
-    #theme-overlay {
+    /* ── Settings overlay: set tiles, then theme swatches ── */
+    #settings-overlay {
       display: none;
       position: fixed;
       inset: 0;
@@ -416,15 +416,63 @@
       z-index: 50;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      gap: 24px;
-      padding: 24px;
+      justify-content: safe center;
+      gap: 16px;
+      padding: 20px;
+      overflow-y: auto;
     }
-    #theme-overlay.open { display: flex; }
-    #theme-overlay h2 {
+    #settings-overlay.open { display: flex; }
+    #settings-overlay h2 {
       color: var(--heading);
       font-size: 1.1rem;
       letter-spacing: 3px;
+    }
+    #settings-overlay h3 {
+      color: var(--heading);
+      font-size: 0.85rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-top: 6px;
+    }
+    #set-options {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      max-width: 380px;
+    }
+    /* One tile per set: its mark (as on the set button) over its name */
+    .set-tile {
+      width: 84px;
+      min-height: 76px;
+      background: var(--panel);
+      border: 3px solid rgba(255,255,255,0.25);
+      border-radius: 14px;
+      font: inherit;
+      font-weight: 900;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 6px 4px;
+      transition: transform 0.12s;
+    }
+    .set-tile.selected {
+      border-color: #ffffff;
+      box-shadow: 0 0 16px rgba(255,255,255,0.45);
+    }
+    .set-tile:active { transform: scale(0.93); }
+    .set-mark { font-size: 1.5rem; line-height: 1; display: flex; gap: 4px; }
+    .set-mark .shape-icon { display: inline-block; width: 0.9em; height: 0.9em; }
+    .set-name { font-size: 0.8rem; letter-spacing: 1px; color: var(--text); }
+    /* A landscape phone: tighter, so Done stays on screen */
+    @media (max-height: 480px) {
+      #settings-overlay { gap: 8px; padding: 10px; }
+      #settings-overlay h3 { margin-top: 0; }
+      .set-tile { min-height: 64px; }
     }
     #theme-options {
       display: flex;
@@ -471,7 +519,7 @@
       .start-pulse { animation: none; }
       .confetti-piece { display: none; }
       #celebration-msg { animation: none; }
-      .btn, .theme-swatch { transition: none; }
+      .btn, .theme-swatch, .set-tile { transition: none; }
     }
   </style>
 </head>
@@ -480,8 +528,8 @@
 <!-- Top bar -->
 <div id="topbar">
   <div id="app-title">NUMBER TRACER</div>
-  <button class="btn" id="theme-btn" style="padding:7px 10px" title="Color theme" aria-label="Color theme">🎨</button>
-  <button class="btn" id="set-btn" title="Numbers or shapes" aria-label="12 numbers: switch to shapes">12</button>
+  <button class="btn" id="settings-btn" style="padding:5px 10px;font-size:1.25rem" title="Settings" aria-label="Settings">⚙️</button>
+  <button class="btn" id="set-btn" title="What to trace" aria-label="123 numbers: switch to shapes">123</button>
   <div id="nav">
     <button class="arrow-btn" id="prev-btn" aria-label="Previous number">◀</button>
     <div id="letter-display" title="Pick a number" role="button" tabindex="0" aria-label="Number 0: pick a number">0</div>
@@ -526,11 +574,14 @@
   <div id="count-frame" hidden></div>
 </div>
 
-<!-- Theme overlay -->
-<div id="theme-overlay" role="dialog" aria-modal="true" aria-labelledby="theme-title">
-  <h2 id="theme-title">COLOR THEME</h2>
-  <div id="theme-options"></div>
-  <button class="btn" id="theme-close-btn">Done</button>
+<!-- Settings overlay: what to trace (one tile per set in SETS), then the colour theme -->
+<div id="settings-overlay" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+  <h2 id="settings-title">SETTINGS</h2>
+  <h3 id="set-title">What to trace</h3>
+  <div id="set-options" role="group" aria-labelledby="set-title"></div>
+  <h3 id="theme-title">Color theme</h3>
+  <div id="theme-options" role="group" aria-labelledby="theme-title"></div>
+  <button class="btn" id="settings-close-btn">Done</button>
 </div>
 
 <!-- Confetti container -->
@@ -554,6 +605,7 @@ const DETECT_MIN      = 12;      // ...but never under this (CSS px), so a finge
 const CELEB_MESSAGES  = ['Amazing!','Great job!','Perfect!','Awesome!','You did it!','Superstar!'];
 const RETRY_MESSAGES  = ['Stay on the line!','Almost! Try again','Follow the dots!'];
 const STORE_KEY       = 'numbertracer:v1';
+const LETTER_KEY      = 'lettertracer:v1';   // letter-tracer's settings, read once (mergeLetterTracer)
 
 // ─── Number paths (0–100 × 0–100 coordinate space) ───────
 // Each M sub-path is one stroke, in the order and direction it is written (US vertical print
@@ -596,6 +648,32 @@ const SHAPES = [
 ];
 // The shapes' common box (the circle and the star are the widest, the circle the tallest)
 const SHAPE_BOX = [5, 5, 95, 95];
+
+// ─── Sets: what the child can trace ───────────────────────
+// One entry per set, in the order the set button cycles through them and Settings shows their tiles.
+// The engine reads the current set from here only, so a new set is a new entry and its paths.
+//   label     the set's name (Settings tile, set button)     noun   one item, for labels ('number')
+//   items     keys into paths, in picker order               box    the set's common box in the 0-100 square
+//   mark()    what the set button and its tile show          color  the set button's colour
+//   itemLabel(i)  an item's spoken name                      icons  items are drawn from their paths
+//   count(i)  optional: [n, unit] for the ten frame after a star; a set without it shows no frame
+const SETS = {
+  numbers: {
+    label: 'Numbers', noun: 'number', color: 'var(--orange)',
+    items: [...DIGITS], paths: PATHS_DG, box: DIGIT_BOX,
+    mark: () => ['123'],
+    itemLabel: i => `Number ${DIGITS[i]}`,
+    count: i => [i, 'dot'],
+  },
+  shapes: {
+    label: 'Shapes', noun: 'shape', color: 'var(--purple)', icons: true,
+    items: SHAPES.map(s => s.name), paths: PATHS_SH, box: SHAPE_BOX,
+    mark: () => [shapeIcon(PATHS_SH.circle), shapeIcon(PATHS_SH.triangle)],
+    itemLabel: i => SHAPES[i].label,
+    count: i => [SHAPES[i].count, SHAPES[i].unit],
+  },
+};
+const SET_IDS = Object.keys(SETS);
 
 // ─── Themes ───────────────────────────────────────────────
 const THEMES = {
@@ -678,7 +756,7 @@ function buildThemeOptions() {
     swatch.style.background   = t.css['--bg'];
     swatch.style.borderColor  = t.css['--accent'];
     swatch.innerHTML = `<span style="color:${t.guide};font-size:1.7rem;text-shadow:0 0 8px ${t.guide};line-height:1">2</span>`;
-    swatch.addEventListener('click', () => { applyTheme(name); closeThemes(); });
+    swatch.addEventListener('click', () => { applyTheme(name); closeSettings(); });
     const label = document.createElement('div');
     label.className = 'theme-label';
     label.textContent = name;
@@ -688,11 +766,38 @@ function buildThemeOptions() {
   }
 }
 
-function openThemes() {
-  buildThemeOptions();
-  openOverlay('theme-overlay', '.theme-swatch.selected');
+// Settings' "What to trace": one big tile per set, its mark over its name; a tap switches and closes
+function buildSetOptions() {
+  const wrap = document.getElementById('set-options');
+  wrap.replaceChildren();
+  for (const id of SET_IDS) {
+    const set = SETS[id];
+    const tile = document.createElement('button');
+    tile.type = 'button';
+    tile.className = 'set-tile' + (id === currentSet ? ' selected' : '');
+    tile.dataset.set = id;
+    tile.setAttribute('aria-pressed', String(id === currentSet));
+    const mark = document.createElement('span');
+    mark.className = 'set-mark';
+    mark.style.color = set.color;
+    mark.append(...set.mark());
+    const name = document.createElement('span');
+    name.className = 'set-name';
+    name.textContent = set.label;
+    tile.append(mark, name);
+    // The name read out starts with what the tile shows (WCAG 2.5.3 Label in Name)
+    tile.setAttribute('aria-label', mark.textContent ? `${mark.textContent} ${set.label}` : set.label);
+    tile.addEventListener('click', () => { if (id !== currentSet) chooseSet(id); closeSettings(); });
+    wrap.appendChild(tile);
+  }
 }
-function closeThemes() { closeOverlay('theme-overlay'); }
+
+function openSettings() {
+  buildSetOptions();
+  buildThemeOptions();
+  openOverlay('settings-overlay', '.set-tile.selected');
+}
+function closeSettings() { closeOverlay('settings-overlay'); }
 
 // Overlays: focus moves in on open and back to where it was on close; Escape closes
 let overlayReturnFocus = null;
@@ -723,9 +828,9 @@ function closeOverlay(id) {
 }
 
 // ─── State ───────────────────────────────────────────────
-let digitIndex    = 0;      // the number on screen, 0-9
-let isShapes      = false;  // the shapes set (SHAPES) instead of the numbers; the set button switches
-let shapeIndex    = 0;      // the shape on screen, an index into SHAPES
+let currentSet    = 'numbers';   // the set on screen, a key of SETS; Settings and the set button switch
+const setPos      = Object.fromEntries(SET_IDS.map(id => [id, 0]));   // each set's own place in its items
+let lettersMerged = false;  // letter-tracer's stars have been added here (once; see loadPrefs)
 let isLineMode    = true;   // true = single-stroke paths, false = block letters
 let totalStars    = 0;
 let celebrated    = false;
@@ -757,26 +862,58 @@ let inkLog = [];
 let inkOn = 0, inkOff = 0;   // length of ink drawn on / off the letter
 
 // ─── Saved preferences ────────────────────────────────────
+// Own keys only: storage is shared with the whole origin, and 'toString' is not a theme or a set
+const own = (o, k) => !!o && typeof o === 'object' && Object.prototype.hasOwnProperty.call(o, k);
+
+// The look (theme, mode, size) from saved settings p, each only if valid
+function readLook(p) {
+  if (own(THEMES, p.theme)) activeThemeName = p.theme;
+  if (typeof p.lineMode === 'boolean') isLineMode  = p.lineMode;
+  if (Number.isInteger(p.size) && p.size >= 0 && p.size < SIZE_STEPS.length) sizeStepIndex = p.size;
+}
+
 function loadPrefs() {
+  let raw = null;
   try {
-    const p = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
-    // Own keys only: storage is shared with the whole origin, and 'toString' is not a theme
-    if (Object.prototype.hasOwnProperty.call(THEMES, p.theme)) activeThemeName = p.theme;
-    if (typeof p.lineMode === 'boolean') isLineMode  = p.lineMode;
-    if (Number.isInteger(p.size) && p.size >= 0 && p.size < SIZE_STEPS.length) sizeStepIndex = p.size;
+    raw = localStorage.getItem(STORE_KEY);
+    const p = JSON.parse(raw || '{}') || {};
+    readLook(p);
     if (Number.isInteger(p.stars) && p.stars >= 0) totalStars = p.stars;
-    if (Number.isInteger(p.digit) && p.digit >= 0 && p.digit < DIGITS.length) digitIndex = p.digit;
-    if (typeof p.shapes === 'boolean') isShapes = p.shapes;
-    if (Number.isInteger(p.shape) && p.shape >= 0 && p.shape < SHAPES.length) shapeIndex = p.shape;
-  } catch { /* private mode or blocked storage: use defaults */ }
+    // The set and each set's place: { set: 'shapes', pos: { numbers: 7, shapes: 2 } }. Before N22 they
+    // were saved as shapes (true / false), digit and shape, which are still read when pos is missing
+    if (own(SETS, p.set)) currentSet = p.set;
+    else if (typeof p.shapes === 'boolean') currentSet = p.shapes ? 'shapes' : 'numbers';
+    const pos = own(p, 'pos') ? p.pos : { numbers: p.digit, shapes: p.shape };
+    for (const id of SET_IDS) {
+      const n = own(pos, id) ? pos[id] : undefined;
+      if (Number.isInteger(n) && n >= 0 && n < SETS[id].items.length) setPos[id] = n;
+    }
+    lettersMerged = p.lettersMerged === true;
+  } catch { /* private mode, blocked storage or a broken value: use defaults */ }
+  if (!lettersMerged) mergeLetterTracer(raw === null);
+}
+
+// letter-tracer (same origin) saved its settings under its own key. Its stars are added to these once,
+// and on a first visit here its theme, mode and size are taken too. Its key is left as it is. If it has
+// no key yet, this looks again next time.
+function mergeLetterTracer(firstVisit) {
+  try {
+    const lt = JSON.parse(localStorage.getItem(LETTER_KEY) || 'null');
+    if (!lt || typeof lt !== 'object') return;
+    if (Number.isInteger(lt.stars) && lt.stars > 0) totalStars += lt.stars;
+    if (firstVisit) readLook(lt);
+    lettersMerged = true;
+    savePrefs();
+  } catch { /* unreadable: leave it */ }
 }
 
 function savePrefs() {
   try {
     localStorage.setItem(STORE_KEY, JSON.stringify({
       theme: activeThemeName, lineMode: isLineMode,
-      size: sizeStepIndex, stars: totalStars, digit: digitIndex,
-      shapes: isShapes, shape: shapeIndex,
+      size: sizeStepIndex, stars: totalStars,
+      set: currentSet, pos: { ...setPos },
+      lettersMerged,
     }));
   } catch { /* not saved; the app still works */ }
 }
@@ -792,7 +929,6 @@ let dpr           = Math.min(window.devicePixelRatio || 1, 3);   // re-read on e
 function init() {
   loadPrefs();
   applyThemeVars(activeThemeName);
-  buildLetterGrid();
   syncControls();
   resize();
   window.addEventListener('resize', debounce(resize, 120));
@@ -811,8 +947,8 @@ function init() {
   window.addEventListener('mouseup', endDraw);
   // Buttons are wired here, not with onclick attributes, so the page's CSP can forbid inline handlers
   const on = (id, fn) => document.getElementById(id).addEventListener('click', fn);
-  on('theme-btn', openThemes);
-  on('set-btn', toggleSet);
+  on('settings-btn', openSettings);
+  on('set-btn', cycleSet);
   on('prev-btn', prevLetter);
   on('next-btn', nextLetter);
   on('letter-display', openGrid);
@@ -821,16 +957,16 @@ function init() {
   on('mode-btn', toggleMode);
   on('clear-btn', clearDrawing);
   on('grid-close-btn', closeGrid);
-  on('theme-close-btn', closeThemes);
+  on('settings-close-btn', closeSettings);
   // A click on the dimmed backdrop itself (not on its contents) closes the dialog
   on('grid-overlay', e => { if (e.target === e.currentTarget) closeGrid(); });
-  on('theme-overlay', e => { if (e.target === e.currentTarget) closeThemes(); });
+  on('settings-overlay', e => { if (e.target === e.currentTarget) closeSettings(); });
   document.getElementById('letter-display').addEventListener('keydown', e => {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openGrid(); }
   });
   document.addEventListener('pointerdown', dismissCount, true);
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') { closeGrid(); closeThemes(); }
+    if (e.key === 'Escape') { closeGrid(); closeSettings(); }
     if (e.key === 'Tab') trapTab(e);
   });
 }
@@ -853,11 +989,13 @@ function debounce(fn, ms) {
 // Button labels, colours and enabled states that follow the current settings
 function syncControls() {
   const noun = itemNoun();
+  const set = curSet(), next = SETS[nextSetId()];
   const setBtn = document.getElementById('set-btn');
-  if (isShapes) setBtn.replaceChildren(shapeIcon('circle'), shapeIcon('triangle'));
-  else          setBtn.textContent = '12';
-  setBtn.setAttribute('aria-label', isShapes ? 'Shapes: switch to numbers' : '12 numbers: switch to shapes');
-  setBtn.style.color       = isShapes ? 'var(--purple)' : 'var(--orange)';
+  setBtn.replaceChildren(...set.mark());
+  // Label in Name: '123 numbers: switch to shapes', or 'Shapes: switch to numbers' for a drawn mark
+  const markText = setBtn.textContent;
+  setBtn.setAttribute('aria-label', `${markText ? `${markText} ${set.label.toLowerCase()}` : set.label}: switch to ${next.label.toLowerCase()}`);
+  setBtn.style.color       = set.color;
   setBtn.style.borderColor = setBtn.style.color;
   document.getElementById('prev-btn').setAttribute('aria-label', `Previous ${noun}`);
   document.getElementById('next-btn').setAttribute('aria-label', `Next ${noun}`);
@@ -902,36 +1040,40 @@ function resize() {
 }
 
 // ─── Current number ───────────────────────────────────────
-// The number on screen ('0'-'9'), or the shape's name ('circle')
+// The current set (an entry of SETS) and the place in it
+function curSet() { return SETS[currentSet]; }
+function itemIndex() { return setPos[currentSet]; }
+
+// The item on screen, as a key of its set's paths: '0'-'9', or a shape's name ('circle')
 function getLetter() {
-  return isShapes ? SHAPES[shapeIndex].name : DIGITS[digitIndex];
+  return curSet().items[itemIndex()];
 }
 
-// A small drawing of a shape from its own path, for the top bar, the picker and the set button
-function shapeIcon(name) {
+// A small drawing of a path (a shape's), for the top bar, the picker, the set button and Settings
+function shapeIcon(d) {
   const ns = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(ns, 'svg');
   svg.setAttribute('viewBox', '0 0 100 100');
   svg.setAttribute('aria-hidden', 'true');
   svg.classList.add('shape-icon');
   const path = document.createElementNS(ns, 'path');
-  path.setAttribute('d', PATHS_SH[name]);
+  path.setAttribute('d', d);
   svg.appendChild(path);
   return svg;
 }
 
 function getPathStr() {
-  return isShapes ? PATHS_SH[SHAPES[shapeIndex].name] : PATHS_DG[getLetter()];
+  return curSet().paths[getLetter()];
 }
 
 // What the set calls one of its items, for labels: 'number' or 'shape'
 function itemNoun() {
-  return isShapes ? 'shape' : 'number';
+  return curSet().noun;
 }
 
 // The set's common box in the 0-100 square, which letterTransform fits to the canvas
 function letterBox() {
-  return isShapes ? SHAPE_BOX : DIGIT_BOX;
+  return curSet().box;
 }
 
 // The on-letter hit radius in canvas px: DETECT_RADIUS on a big letter, shrinking with a small one
@@ -992,11 +1134,11 @@ function renderLetter(keepInk = false) {
 // The number (or shape) at the top
 function updateLetterDisplay() {
   const display = document.getElementById('letter-display');
-  if (isShapes) display.replaceChildren(shapeIcon(getLetter()));
-  else          display.textContent = getLetter();
-  display.setAttribute('aria-label', isShapes ? `${SHAPES[shapeIndex].label}: pick a shape`
-                                              : `Number ${getLetter()}: pick a number`);
-  display.title = `Pick a ${itemNoun()}`;
+  const set = curSet();
+  if (set.icons) display.replaceChildren(shapeIcon(getPathStr()));
+  else           display.textContent = getLetter();
+  display.setAttribute('aria-label', `${set.itemLabel(itemIndex())}: pick a ${set.noun}`);
+  display.title = `Pick a ${set.noun}`;
 }
 
 function resetCoverage() {
@@ -1445,8 +1587,7 @@ function celebrate() {
   syncControls();
   spawnConfetti();
   showMessage(pickRandom(CELEB_MESSAGES), false);
-  if (isShapes) showCount(SHAPES[shapeIndex].count, SHAPES[shapeIndex].unit);
-  else          showCount(digitIndex);
+  if (curSet().count) showCount(...curSet().count(itemIndex()));
   messageTimer = setTimeout(fadeMessage, 1800);   // the ten frame stays until dismissCount
 }
 
@@ -1550,23 +1691,32 @@ function toggleMode() {
 
 function clearDrawing() { renderLetter(); }
 
-// Numbers, then shapes, then numbers again; each set keeps its own place
-function toggleSet() {
-  isShapes = !isShapes;
+// Switches to a set (a key of SETS) where it was left: each set keeps its own place
+function chooseSet(id) {
+  currentSet = id;
   syncControls();
   savePrefs();
   renderLetter();
 }
 
+// The set after the current one, in SETS order, round to the first again
+function nextSetId() {
+  return SET_IDS[(SET_IDS.indexOf(currentSet) + 1) % SET_IDS.length];
+}
+
+// The set button: the next set
+function cycleSet() { chooseSet(nextSetId()); }
+
+// ◀ ▶ wrap round the current set's items
 function prevLetter() {
-  if (isShapes) shapeIndex = (shapeIndex - 1 + SHAPES.length) % SHAPES.length;
-  else digitIndex = (digitIndex - 1 + DIGITS.length) % DIGITS.length;
+  const n = curSet().items.length;
+  setPos[currentSet] = (setPos[currentSet] - 1 + n) % n;
   savePrefs();
   renderLetter();
 }
 function nextLetter() {
-  if (isShapes) shapeIndex = (shapeIndex + 1) % SHAPES.length;
-  else digitIndex = (digitIndex + 1) % DIGITS.length;
+  const n = curSet().items.length;
+  setPos[currentSet] = (setPos[currentSet] + 1) % n;
   savePrefs();
   renderLetter();
 }
@@ -1579,38 +1729,36 @@ function adjustSize(delta) {
 }
 
 function pickLetter(idx) {
-  if (isShapes) shapeIndex = idx;
-  else digitIndex = idx;
+  setPos[currentSet] = idx;
   savePrefs();
   closeGrid();
   renderLetter();
 }
 
-// ─── Number picker ──────────────────────────────────────────
+// ─── Picker ─────────────────────────────────────────────────
+// One button per item of the current set, the current one marked: text (the numbers), or the item
+// drawn from its path with its name read out (a set with icons, the shapes)
 function buildLetterGrid() {
+  const set = curSet(), cur = itemIndex();
   const grid = document.getElementById('letter-grid');
-  DIGITS.split('').forEach((letter, i) => {
+  grid.replaceChildren();
+  grid.classList.toggle('icons', !!set.icons);
+  set.items.forEach((item, i) => {
     const btn = document.createElement('button');
+    btn.type = 'button';
     btn.className = 'letter-pick-btn';
-    btn.textContent = letter;
+    if (set.icons) { btn.append(shapeIcon(set.paths[item])); btn.setAttribute('aria-label', set.itemLabel(i)); }
+    else           btn.textContent = item;
+    btn.classList.toggle('active', i === cur);
+    btn.setAttribute('aria-pressed', String(i === cur));
     btn.addEventListener('click', () => pickLetter(i));
     grid.appendChild(btn);
   });
 }
 
-// The picker shows the current set: the ten numbers, or the shapes on the first four buttons
 function openGrid() {
-  const cur = isShapes ? shapeIndex : digitIndex;
-  document.getElementById('grid-title').textContent = isShapes ? 'PICK A SHAPE' : 'PICK A NUMBER';
-  document.getElementById('letter-grid').classList.toggle('shapes', isShapes);
-  document.querySelectorAll('.letter-pick-btn').forEach((btn, i) => {
-    const shape = isShapes ? SHAPES[i] : null;
-    btn.hidden = isShapes && !shape;
-    if (shape) { btn.replaceChildren(shapeIcon(shape.name)); btn.setAttribute('aria-label', shape.label); }
-    else       { btn.textContent = DIGITS[i]; btn.removeAttribute('aria-label'); }
-    btn.classList.toggle('active', i === cur);
-    btn.setAttribute('aria-pressed', String(i === cur));
-  });
+  document.getElementById('grid-title').textContent = `PICK A ${curSet().noun.toUpperCase()}`;
+  buildLetterGrid();
   openOverlay('grid-overlay', '.letter-pick-btn.active');
 }
 

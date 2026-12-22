@@ -39,7 +39,7 @@ test('N16: the direction arrow sits near each stroke\'s start, clear of the dot,
   const far = await page.evaluate(() => {
     const out = [];
     for (let d = 0; d <= 9; d++) {
-      digitIndex = d;
+      setPos.numbers = d;
       renderLetter();
       strokes.forEach((s, i) => {
         const [cx, cy] = drawDirectionArrow(s.pts, 4 * dpr);

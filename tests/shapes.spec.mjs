@@ -1,6 +1,6 @@
 // The shapes set (N9): circle, square, triangle and star. Each traces to a star in Lines and Blocks
 // mode, starts where README.md's shapes table says and goes anticlockwise, and a star's ten frame
-// counts its corners (a star's points). The set button switches between numbers and shapes.
+// counts its corners (a star's points). The set button switches between numbers and shapes (more in\n// sets.spec.mjs). Most tests here load the saved settings of before N22 ({ shapes, shape, digit }).
 import { test, expect } from './fixtures.mjs';
 import { loadApp, traceLetter, state, saved, densify, mouseStroke, passAlong, colourIn, countFrame } from './helpers.mjs';
 
@@ -133,8 +133,8 @@ for (const [w, h] of [[390, 844], [844, 390], [768, 1024], [320, 568]]) {
 test('the set button switches numbers and shapes, each keeping its place, and saves the set', async ({ page }) => {
   await loadApp(page, { digit: 7, shape: 2 });
   const btn = page.locator('#set-btn');
-  await expect(btn).toHaveText('12');
-  await expect(btn).toHaveAttribute('aria-label', '12 numbers: switch to shapes');
+  await expect(btn).toHaveText('123');
+  await expect(btn).toHaveAttribute('aria-label', '123 numbers: switch to shapes');
   await expect(page.locator('#prev-btn')).toHaveAttribute('aria-label', 'Previous number');
 
   await btn.click();
@@ -144,7 +144,7 @@ test('the set button switches numbers and shapes, each keeping its place, and sa
   await expect(page.locator('#next-btn')).toHaveAttribute('aria-label', 'Next shape');
   await expect(page.locator('#mode-btn')).toHaveAttribute('aria-label', 'Lines: switch to block shapes');
   await expect(page.locator('#size-up-btn')).toHaveAttribute('aria-label', 'Bigger shape');
-  expect(await saved(page)).toMatchObject({ shapes: true, shape: 2, digit: 7 });
+  expect(await saved(page)).toMatchObject({ set: 'shapes', pos: { numbers: 7, shapes: 2 } });
 
   await page.reload();
   await page.waitForFunction(() => typeof strokes !== 'undefined' && guideCanvas.width > 0);
@@ -172,7 +172,7 @@ test('◀ ▶ wrap round the four shapes and save the shape', async ({ page }) =
   expect(await state(page)).toMatchObject({ shapeIndex: 3, letter: 'star' });
   await page.click('#prev-btn');
   expect((await state(page)).shapeIndex).toBe(2);
-  expect((await saved(page)).shape).toBe(2);
+  expect((await saved(page)).pos.shapes).toBe(2);
 });
 
 test('the picker shows the four shapes in one row and picks one; back on numbers it shows ten', async ({ page }) => {
@@ -197,7 +197,7 @@ test('the picker shows the four shapes in one row and picks one; back on numbers
   await expect(page.locator('.letter-pick-btn:visible')).toHaveText(['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']);
   expect(await page.locator('.letter-pick-btn[aria-label]').count()).toBe(0);
   expect(await page.locator('#letter-grid svg').count()).toBe(0);
-  await expect(page.locator('#set-btn')).toHaveText('12');
+  await expect(page.locator('#set-btn')).toHaveText('123');
 });
 
 test('on a 320 px phone the set button fits the top bar beside the number and arrows', async ({ page }) => {

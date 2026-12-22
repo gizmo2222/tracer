@@ -31,7 +31,7 @@ test.describe('on a phone', () => {
   test('a finger heading against the stroke does not advance it, a tap or a forward move does', async ({ page }) => {
     await loadApp(page);
     const got = await page.evaluate(() => {
-      sizeStepIndex = 0; digitIndex = 1; renderLetter();
+      sizeStepIndex = 0; setPos.numbers = 1; renderLetter();
       const run = (fromJ, toJ) => {
         resetCoverage();
         const p = strokes[0].pts, c = j => [p[j][0] / dpr, p[j][1] / dpr];

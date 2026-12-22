@@ -5,12 +5,12 @@
   {"id": "M4",  "area": "config",  "find": "ORDER_SLACK     = 3", "replace": "ORDER_SLACK     = 0"},
   {"id": "M5",  "area": "config",  "find": "STROKE_DONE     = 0.85", "replace": "STROKE_DONE     = 0.60"},
   {"id": "M6",  "area": "prefs",   "find": "p.size < SIZE_STEPS.length", "replace": "p.size <= SIZE_STEPS.length"},
-  {"id": "M7",  "area": "prefs",   "find": "p.digit < DIGITS.length", "replace": "p.digit <= DIGITS.length"},
-  {"id": "M8",  "area": "prefs",   "find": "if (Object.prototype.hasOwnProperty.call(THEMES, p.theme)) activeThemeName = p.theme;", "replace": ""},
-  {"id": "M9",  "area": "prefs",   "find": "stars: totalStars, digit: digitIndex,", "replace": "stars: totalStars,"},
+  {"id": "M7",  "area": "prefs",   "find": "n < SETS[id].items.length", "replace": "n <= SETS[id].items.length"},
+  {"id": "M8",  "area": "prefs",   "find": "if (own(THEMES, p.theme)) activeThemeName = p.theme;", "replace": ""},
+  {"id": "M9",  "area": "prefs",   "find": "set: currentSet, pos: { ...setPos },", "replace": "set: currentSet,"},
   {"id": "M10", "area": "prefs",   "find": "Number.isInteger(p.size)", "replace": "typeof p.size === 'number'"},
-  {"id": "M11", "area": "controls","find": "digitIndex = (digitIndex - 1 + DIGITS.length) % DIGITS.length", "replace": "digitIndex = Math.max(0, digitIndex - 1)"},
-  {"id": "M12", "area": "controls","find": "digitIndex = (digitIndex + 1) % DIGITS.length", "replace": "digitIndex = Math.min(9, digitIndex + 1)"},
+  {"id": "M11", "area": "controls","find": "setPos[currentSet] = (setPos[currentSet] - 1 + n) % n;", "replace": "setPos[currentSet] = Math.max(0, setPos[currentSet] - 1);"},
+  {"id": "M12", "area": "controls","find": "setPos[currentSet] = (setPos[currentSet] + 1) % n;", "replace": "setPos[currentSet] = Math.min(n - 1, setPos[currentSet] + 1);"},
   {"id": "M13", "area": "controls","find": "renderLetter(true);   // the ink scales with the letter", "replace": "renderLetter();"},
   {"id": "M14", "area": "themes",  "find": "renderLetter(true);   // redraw the child's ink in the new colours", "replace": "renderLetter();"},
   {"id": "M15", "area": "controls","find": "  isLineMode = !isLineMode;\n  syncControls();\n  savePrefs();", "replace": "  isLineMode = !isLineMode;\n  syncControls();"},
@@ -61,5 +61,9 @@
   {"id": "M60", "area": "scoring", "find": "replaying || celebrated || retryTimer || isDrawing) return;", "replace": "replaying || celebrated || retryTimer) return;"},
   {"id": "M61", "area": "blocks",  "find": "const r   = blockWidth() * BLOCK_REACH;", "replace": "const r   = blockWidth() / 4;"},
   {"id": "M62", "area": "blocks",  "find": "BUCKETS_PER_LETTER = 25", "replace": "BUCKETS_PER_LETTER = 6"},
-  {"id": "M63", "area": "lines",   "find": "s.closed && s.frontier <= ORDER_SLACK && offStart && !anchored", "replace": "s.closed && s.frontier <= ORDER_SLACK && !anchored"}
+  {"id": "M63", "area": "lines",   "find": "s.closed && s.frontier <= ORDER_SLACK && offStart && !anchored", "replace": "s.closed && s.frontier <= ORDER_SLACK && !anchored"},
+  {"id": "M64", "area": "prefs",   "find": "    lettersMerged = true;\n    savePrefs();", "replace": "    savePrefs();"},
+  {"id": "M65", "area": "controls","find": "(SET_IDS.indexOf(currentSet) + 1) % SET_IDS.length", "replace": "Math.min(SET_IDS.indexOf(currentSet) + 1, SET_IDS.length - 1)"},
+  {"id": "M66", "area": "feedback","find": "if (curSet().count) showCount(...curSet().count(itemIndex()));", "replace": "showCount(...(curSet().count || (() => [0]))(itemIndex()));"},
+  {"id": "M67", "area": "prefs",   "find": "if (firstVisit) readLook(lt);", "replace": "readLook(lt);"}
 ]

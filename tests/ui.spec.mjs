@@ -104,25 +104,30 @@ test('the Lines button takes its colour from the theme', async ({ page }) => {
   expect(btn).toBe('rgb(13, 79, 158)');
 });
 
-test('theme swatches are buttons: Tab, Enter, and Escape closes with focus back', async ({ page }) => {
+test('Settings: set tiles then theme swatches, all buttons: Tab, Enter, and Escape closes with focus back', async ({ page }) => {
   await loadApp(page);
-  await page.focus('#theme-btn');
+  await page.focus('#settings-btn');
   await page.keyboard.press('Enter');
-  await expect(page.locator('#theme-overlay')).toHaveClass(/open/);
-  await expect(page.locator('.theme-swatch.selected')).toBeFocused();
+  await expect(page.locator('#settings-overlay')).toHaveClass(/open/);
+  await expect(page.locator('.set-tile.selected')).toBeFocused();
+  await expect(page.locator('.set-tile[data-set="numbers"]')).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Tab');
+  await expect(page.locator('.set-tile[data-set="shapes"]')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('.theme-swatch[data-theme="Night"]')).toBeFocused();
   await expect(page.locator('.theme-swatch[data-theme="Night"]')).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('Tab');
   await expect(page.locator('.theme-swatch[data-theme="Paper"]')).toBeFocused();
   await page.keyboard.press('Enter');
   expect(await page.evaluate(() => activeThemeName)).toBe('Paper');
-  await expect(page.locator('#theme-overlay')).not.toHaveClass(/open/);
-  await expect(page.locator('#theme-btn')).toBeFocused();
+  await expect(page.locator('#settings-overlay')).not.toHaveClass(/open/);
+  await expect(page.locator('#settings-btn')).toBeFocused();
 
   await page.keyboard.press('Enter');
   await expect(page.locator('.theme-swatch[data-theme="Paper"]')).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('Escape');
-  await expect(page.locator('#theme-overlay')).not.toHaveClass(/open/);
-  await expect(page.locator('#theme-btn')).toBeFocused();
+  await expect(page.locator('#settings-overlay')).not.toHaveClass(/open/);
+  await expect(page.locator('#settings-btn')).toBeFocused();
 });
 
 test('the number picker is a dialog: focus goes to the current number, Escape closes it', async ({ page }) => {
@@ -229,7 +234,7 @@ test('the mode button name contains its visible text, in both modes', async ({ p
   }
 });
 
-for (const [btn, overlay] of [['#letter-display', '#grid-overlay'], ['#theme-btn', '#theme-overlay']]) {
+for (const [btn, overlay] of [['#letter-display', '#grid-overlay'], ['#settings-btn', '#settings-overlay']]) {
   test(`Tab and Shift+Tab stay inside the open dialog ${overlay}`, async ({ page }) => {
     await loadApp(page);
     await page.focus(btn);
