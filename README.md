@@ -10,7 +10,7 @@ Every number is free. No ads, nothing to buy, no account, and nothing you do is 
 
 ## How it plays
 
-Pick a number (tap the big number at the top, or use ◀ ▶), then trace it. The **12** button at the top switches to the shapes (it then shows ○△) and back; each set keeps its place. A star and confetti mean the number was traced well, and a **ten frame** (two rows of five boxes) shows that many dots, so the child can count them: 3 shows three dots, 0 shows an empty frame. After a shape the frame counts its corners (a square 4, a triangle 3, the star's 5 points, and none for the circle). The message fades after a moment; the ten frame stays until the child taps anywhere, starts tracing again or moves to another number.
+Pick a number (tap the big number at the top, or use ◀ ▶), then trace it. What to trace is chosen in **⚙ Settings** (a big tile per set, above the colour themes), or with the **123** button at the top, which steps to the next set (the shapes, where it shows ○△) and round again; each set keeps its place. A star and confetti mean the number was traced well, and a **ten frame** (two rows of five boxes) shows that many dots, so the child can count them: 3 shows three dots, 0 shows an empty frame. After a shape the frame counts its corners (a square 4, a triangle 3, the star's 5 points, and none for the circle). The message fades after a moment; the ten frame stays until the child taps anywhere, starts tracing again or moves to another number.
 
 **Lines mode** (default) teaches the strokes:
 
@@ -27,14 +27,18 @@ Pick a number (tap the big number at the top, or use ◀ ▶), then trace it. Th
 
 | Control | What it does |
 |---|---|
-| 🎨 | Colour theme: Night, Paper, Chalk, Candy |
-| **12** / **○△** | Switch between the numbers and the shapes |
+| ⚙ | Settings: what to trace (Numbers, Shapes) and the colour theme (Night, Paper, Chalk, Candy). A tap on a tile or a swatch applies it and closes Settings |
+| **123** / **○△** | The next set (numbers, shapes, then numbers again) |
 | ◀ ▶, or tap the number | Change number (wraps from 9 to 0) or shape (wraps from the star to the circle) |
 | **− / +** | Make the number smaller or bigger (the drawing scales with it). Each size is a share of the screen's tighter side, measured on the digits themselves, so on a narrow phone a number uses most of the width |
 | **Lines / Blocks** | Switch mode |
 | **Clear** | Start the number again |
 
-The theme, mode, size, set, current number and shape, and star count are saved in the browser (localStorage key `numbertracer:v1`) and come back next visit. Rotating a tablet or resizing the window keeps what's been drawn.
+The theme, mode, size, set, each set's place and the star count are saved in the browser (localStorage key `numbertracer:v1`: `set` and `pos`, such as `{ "numbers": 7, "shapes": 2 }`) and come back next visit. Settings saved before the sets came in (`shapes`, `digit`, `shape`) are still read. If letter-tracer (same site) has saved settings, its stars are added here once (`lettersMerged` records it), and on a first visit its theme, mode and size are taken too; its own key is left as it is. Rotating a tablet or resizing the window keeps what's been drawn.
+
+### Sets
+
+Every set is one entry in `SETS`, in the order the **123** button steps through them and Settings shows their tiles: its name, what one item is called, its items in picker order, their paths, the box the set is fitted by, the mark on its button and tile, each item's spoken name, and (optionally) what the ten frame counts after a star. The engine reads the current set from there only, so a new set (letters next, animals later) is a new entry and its paths.
 
 ## Tuning
 

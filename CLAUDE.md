@@ -1,7 +1,8 @@
 # Number Tracer
 
 A number-tracing app for young children: the digits 0 to 9, and a second set of shapes (circle, square,
-triangle, star; N9), with a finger on a phone or tablet, or a mouse.
+triangle, star; N9), with a finger on a phone or tablet, or a mouse. It is becoming Tracer, one app for
+letters, numbers and shapes (N22, `docs/MERGE.md`): step 1, the `SETS` registry and Settings, is in.
 One file, `index.html`: CSS, markup and one classic `<script>`. No build step, no dependencies, no server code.
 How it plays, the tuning constants and the source for each digit's strokes are in `README.md`.
 
@@ -70,10 +71,17 @@ metacrystal.com Projects and Steven pages link to it (repo `F:\dev\metacrystal-s
 
 ## How the code fits together
 
-- Numbers live in a 0-100 square (`PATHS_DG`); `letterTransform` fits the set's common box (`letterBox`:
-  `DIGIT_BOX`, or `SHAPE_BOX` for the shapes), not the whole square, to the canvas. The shapes are `PATHS_SH`,
-  in picker order in `SHAPES`; `isShapes` picks the set and `getLetter` / `getPathStr` follow it. Each `M` sub-path is one stroke, in writing order and
+- Sets are data (N22, design in `docs/MERGE.md`): `SETS` has one entry per set (now `numbers` and
+  `shapes`), each with its items, paths, box, noun, mark, item names and optional ten-frame `count`.
+  `currentSet` and `setPos` (each set's place) pick the item; `getLetter`, `getPathStr`, `letterBox`,
+  `itemNoun`, the picker, ◀ ▶ and `celebrate` read the set through `curSet()` with no per-set case. Settings
+  (`openSettings`) shows a tile per set above the theme swatches; the set button cycles (`cycleSet`).
+- Numbers live in a 0-100 square (`PATHS_DG`), shapes in the same square (`PATHS_SH`, picker order in
+  `SHAPES`); `letterTransform` fits the set's box (`DIGIT_BOX`, `SHAPE_BOX`), not the whole square, to the
+  canvas. Each `M` sub-path is one stroke, in writing order and
   direction (Handwriting Without Tears numerals), so the path data is the stroke order.
+- Prefs (`loadPrefs`) read `set` and `pos`, the keys of before N22 (`shapes`, `digit`, `shape`), and add
+  letter-tracer's stars from `lettertracer:v1` once (`mergeLetterTracer`, recorded as `lettersMerged`).
 - Two stacked canvases: `guide-canvas` (the number, guide, start dot) and `draw-canvas` (the child's ink).
 - The child's ink is logged in the 0-100 square (`inkLog`) so resizes, rotation, size and theme changes
   redraw it with `replayInk` instead of losing it.
@@ -88,7 +96,7 @@ metacrystal.com Projects and Steven pages link to it (repo `F:\dev\metacrystal-s
   `ACCURACY_MIN` calls `celebrate`, which also shows the ten frame (`showCount`; the message fades after 1.8 s, the frame
   stays until a tap or a new trace, `dismissCount`); complete but below it
   calls `tryAgain`.
-- Touch input follows one finger by identifier. Overlays (picker, themes) are dialogs that take focus and
+- Touch input follows one finger by identifier. Overlays (picker, Settings) are dialogs that take focus and
   close on Escape.
 
 ## Areas
@@ -99,13 +107,13 @@ Line ranges for every key symbol are in [docs/DOC-MAP.md](docs/DOC-MAP.md). Chec
 | Area | What | Doc-map rows |
 |---|---|---|
 | styles, markup | CSS and the HTML skeleton | `style`, `body` |
-| config, numbers, themes | Constants, number paths, colour themes | `DIGITS`, `PATHS_DG`, `THEMES`, `applyTheme` |
-| state, prefs, setup | Globals, localStorage, start-up and resize | `digitIndex`, `loadPrefs`, `init`, `resize` |
+| config, numbers, sets, themes | Constants, number paths, the set registry, colour themes | `DIGITS`, `PATHS_DG`, `SETS`, `THEMES`, `applyTheme` |
+| state, prefs, setup | Globals, localStorage, start-up and resize | `currentSet`, `loadPrefs`, `init`, `resize` |
 | geometry, render | 0-100 square to canvas, redraws | `letterTransform`, `renderLetter`, `replayInk` |
 | lines mode | Stroke order and direction | `buildStrokes`, `drawLineGuide`, `markCoverageLine` |
 | blocks mode | Colour-in coverage | `buildPixelMap`, `markCoverageBlock` |
 | scoring, input | Pointer handling, completion, accuracy | `paintSegment`, `getCoverage`, `accuracy` |
-| feedback, controls | Messages, counting, confetti, buttons, picker | `celebrate`, `showCount`, `tryAgain`, `pickLetter` |
+| feedback, controls | Messages, counting, confetti, buttons, picker, Settings | `celebrate`, `showCount`, `tryAgain`, `pickLetter`, `openSettings` |
 
 ## Ledger
 

@@ -19,11 +19,11 @@ test.describe('number arrows', () => {
     await loadApp(page);
     await page.getByRole('button', { name: 'Previous number' }).click();
     expect((await state(page)).letter).toBe('9');
-    expect((await saved(page)).digit).toBe(9);
+    expect((await saved(page)).pos.numbers).toBe(9);
     await expect(page.locator('#letter-display')).toHaveText('9');
     await page.getByRole('button', { name: 'Next number' }).click();
     expect((await state(page)).letter).toBe('0');
-    expect((await saved(page)).digit).toBe(0);
+    expect((await saved(page)).pos.numbers).toBe(0);
     await page.getByRole('button', { name: 'Next number' }).click();
     expect((await state(page)).letter).toBe('1');
   });
@@ -108,7 +108,7 @@ test.describe('number picker', () => {
     await btns.nth(7).click();
     await expect(overlay).not.toHaveClass(/open/);
     expect((await state(page)).letter).toBe('7');
-    expect((await saved(page)).digit).toBe(7);
+    expect((await saved(page)).pos.numbers).toBe(7);
   });
 
   test('Enter and Space open it from the keyboard; other keys do not', async ({ page }) => {
@@ -141,8 +141,8 @@ test.describe('number picker', () => {
 test.describe('themes', () => {
   test('the overlay lists every theme and marks the current one', async ({ page }) => {
     await loadApp(page, { theme: 'Chalk' });
-    await page.getByRole('button', { name: 'Color theme' }).click();
-    const overlay = page.locator('#theme-overlay');
+    await page.getByRole('button', { name: 'Settings' }).click();
+    const overlay = page.locator('#settings-overlay');
     await expect(overlay).toHaveClass(/open/);
     const names = await page.evaluate(() => Object.keys(THEMES));
     await expect(page.locator('.theme-swatch')).toHaveCount(names.length);
@@ -156,9 +156,9 @@ test.describe('themes', () => {
     await loadApp(page);
     await drawFirstStroke(page);
     const before = await state(page);
-    await page.getByRole('button', { name: 'Color theme' }).click();
+    await page.getByRole('button', { name: 'Settings' }).click();
     await page.locator('.theme-swatch[data-theme="Paper"]').click();
-    await expect(page.locator('#theme-overlay')).not.toHaveClass(/open/);
+    await expect(page.locator('#settings-overlay')).not.toHaveClass(/open/);
 
     const t = await page.evaluate(() => ({
       bg: getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(),
@@ -174,15 +174,15 @@ test.describe('themes', () => {
     expect(await inkPixels(page)).toBeGreaterThan(0);
 
     // Reopened, the new theme is the selected one
-    await page.getByRole('button', { name: 'Color theme' }).click();
+    await page.getByRole('button', { name: 'Settings' }).click();
     await expect(page.locator('.theme-swatch.selected')).toHaveAttribute('data-theme', 'Paper');
   });
 
   test('a click on the backdrop closes it without changing the theme', async ({ page }) => {
     await loadApp(page);
-    await page.getByRole('button', { name: 'Color theme' }).click();
+    await page.getByRole('button', { name: 'Settings' }).click();
     await page.mouse.click(3, 3);
-    await expect(page.locator('#theme-overlay')).not.toHaveClass(/open/);
+    await expect(page.locator('#settings-overlay')).not.toHaveClass(/open/);
     expect(await page.evaluate(() => activeThemeName)).toBe('Night');
   });
 });

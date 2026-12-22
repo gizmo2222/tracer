@@ -29,6 +29,8 @@ needs-decision (Nick's call, settings or hands), done, blocked.
 | N19 | Lines numbers are small on a phone (the 0 fills about 45% of the width at the default size; Blocks looks bigger at the same setting) | review 2026-12-17 | S | 1 | done (digits fitted to the screen; the 0 fills about 62%) |
 | N20 | Accessibility: the mode button's aria-label hides its visible Lines/Blocks text; dialogs have no focus trap; `user-scalable=no` blocks pinch zoom | review 2026-12-17 | S | 1 | done |
 | N21 | Blocks: colouring the 1 in rows that overshoot each edge by 10 px stars only a third of the time (balance run); thin bands punish overshoot | balance 2026-12-17 | S | 1 | decided against (Nick: one pass along the 1 already stars) |
+| N22 | Merge letter-tracer into this app: one app whose set (capitals, small letters, numbers, shapes, later more) is chosen in Settings; design in [MERGE.md](MERGE.md) | Nick 2026-12-21 | L | 3 | todo: step 1 done 2026-12-21 (`SETS` registry, ⚙ Settings with set tiles, the 123 button cycles the sets, prefs `set`/`pos` with the old keys read and letter-tracer's stars merged once); next step 2, the letters and word mode (design approved 2026-12-21: Tracer, Settings plus a set button, redirect old pages, archive letter-tracer) |
+| N23 | Animals as a set: outlines a young child can trace in a few strokes, drawn by hand in the 0-100 square | Nick 2026-12-21 | M | 2 | todo (after N22) |
 
 ## Decisions (Nick, 2026-12-16)
 
@@ -56,6 +58,14 @@ needs-decision (Nick's call, settings or hands), done, blocked.
 ## Decisions (Nick, 2026-12-21)
 
 - N9: build the shapes set ("build it").
+- N22: merge letter-tracer and number-tracer, with the set chosen in Settings ("there's really no reason
+  for them to be separate"). This reverses the 2026-12-16 decision to keep a sibling app.
+- N22 design (docs/MERGE.md): build it in this repo and rename it Tracer (metacrystal.com/tracer.html,
+  `gizmo2222/tracer`); the set is chosen in Settings and also by a top-bar button; the old pages redirect
+  with their set preselected; letter-tracer is archived once Tracer is live.
+- N22 step 1 (built 2026-12-21): a tap on a Settings tile or swatch applies it and closes Settings, as the
+  theme overlay did. The set button shows 123 for the numbers (was 12). letter-tracer's stars are added once;
+  on a first visit its theme, mode and size are taken too. The storage key stays `numbertracer:v1` until step 3.
 
 ## N5 checklist (Nick, on a real phone and a tablet)
 

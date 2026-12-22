@@ -55,7 +55,9 @@ export async function traceLetter(page, { reverse = false } = {}) {
 export const state = page => page.evaluate(() => ({
   letter: getLetter(), currentStroke, strokeCount: strokes.length, celebrated,
   totalStars, retrying: !!retryTimer, coverage: getCoverage(), accuracy: accuracy(),
-  inkOn, inkOff, inkLog: inkLog.length, isLineMode, sizeStepIndex, digitIndex, isShapes, shapeIndex,
+  inkOn, inkOff, inkLog: inkLog.length, isLineMode, sizeStepIndex,
+  // The set and each set's place (digitIndex, shapeIndex, isShapes: the names before the SETS registry)
+  set: currentSet, digitIndex: setPos.numbers, shapeIndex: setPos.shapes, isShapes: currentSet === 'shapes',
 }));
 
 // Letter space (the number's 0-100 square) to client CSS px

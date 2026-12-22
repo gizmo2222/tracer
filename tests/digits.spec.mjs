@@ -117,7 +117,7 @@ test('◀ ▶ wrap round 0-9 and save the number', async ({ page }) => {
   expect(await state(page)).toMatchObject({ digitIndex: 9, letter: '9' });
   await page.click('#prev-btn');
   expect((await state(page)).digitIndex).toBe(8);
-  expect((await saved(page)).digit).toBe(8);
+  expect((await saved(page)).pos.numbers).toBe(8);
 });
 
 test('the picker shows the ten numbers in two rows and picks one', async ({ page }) => {

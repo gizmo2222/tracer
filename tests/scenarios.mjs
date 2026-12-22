@@ -12,7 +12,7 @@ export function simulateLetter({ letter, lines, seed, only }) {
     t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
   isLineMode = lines;
-  digitIndex = +letter;
+  currentSet = 'numbers'; setPos.numbers = +letter;
   renderLetter();
   const W = guideCanvas.width / dpr, H = guideCanvas.height / dpr;
 
