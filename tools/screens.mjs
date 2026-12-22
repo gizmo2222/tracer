@@ -4,7 +4,8 @@
 //
 // Loads index.html from disk (no server) in Chromium and writes <viewport>-<state>.png into --out
 // (created if missing; existing PNGs of the same name are overwritten, nothing else is touched).
-// Exits 1 on a page error or a bad argument.
+// The shape states (circle, square-blocks, ...) trace the shape by touch first.
+// Exits 1 on a page error, a bad argument, or a traced shape that earned no star.
 import { chromium } from '@playwright/test';
 import { pathToFileURL } from 'node:url';
 import fs from 'node:fs';
@@ -34,7 +35,43 @@ const STATES = {
   'paper-grid':  { prefs: { theme: 'Paper' }, run: () => openGrid() },
   'size-min':    { prefs: { size: 0 } },
   'size-max':    { prefs: { size: 6, digit: 9 } },
+  // Shapes (N9): the picker, then each shape traced once by touch to a star, in Lines and in Blocks
+  'shapes-main': { prefs: { shapes: true, shape: 3 } },
+  'shapes-grid': { prefs: { shapes: true }, run: () => openGrid() },
+  'circle':      { prefs: { shapes: true, shape: 0 }, run: 'traceTouch' },
+  'square':      { prefs: { shapes: true, shape: 1 }, run: 'traceTouch' },
+  'triangle':    { prefs: { shapes: true, shape: 2 }, run: 'traceTouch' },
+  'star':        { prefs: { shapes: true, shape: 3 }, run: 'traceTouch' },
+  'circle-blocks':   { prefs: { shapes: true, shape: 0, lineMode: false }, run: 'traceTouch' },
+  'square-blocks':   { prefs: { shapes: true, shape: 1, lineMode: false }, run: 'traceTouch' },
+  'triangle-blocks': { prefs: { shapes: true, shape: 2, lineMode: false }, run: 'traceTouch' },
+  'star-blocks':     { prefs: { shapes: true, shape: 3, lineMode: false }, run: 'traceTouch' },
 };
+
+// One finger traces every stroke of the path on screen, in order, with touch events (the app's own
+// touch handlers), and reports whether that earned the star
+function traceTouch() {
+  const r = drawCanvas.getBoundingClientRect();
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  document.body.appendChild(svg);
+  for (const d of getPathStr().split(/(?=M)/)) {
+    const el = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    el.setAttribute('d', d);
+    svg.appendChild(el);
+    const L = el.getTotalLength();
+    const touch = (type, t) => {
+      const q = el.getPointAtLength(Math.min(t, L)), p = fromLetterSpace([q.x, q.y]);
+      const tt = new Touch({ identifier: 1, target: drawCanvas, clientX: r.left + p.x, clientY: r.top + p.y });
+      drawCanvas.dispatchEvent(new TouchEvent(type, { changedTouches: [tt], touches: type === 'touchend' ? [] : [tt],
+        targetTouches: type === 'touchend' ? [] : [tt], bubbles: true, cancelable: true }));
+    };
+    touch('touchstart', 0);
+    for (let t = 2; t < L + 2; t += 2) touch('touchmove', t);
+    touch('touchend', L);
+  }
+  svg.remove();
+  return celebrated;
+}
 
 function args(argv) {
   const out = {};
@@ -85,6 +122,8 @@ async function main() {
             for (let i = 1; i <= n; i++) contDraw(at(pts[i]));
             endDraw();
           });
+        } else if (st.run === 'traceTouch') {
+          if (!await page.evaluate(traceTouch)) errors.push(`${v}-${s}: the trace earned no star`);
         } else if (st.run) {
           await page.evaluate(st.run);
         }

@@ -12,11 +12,11 @@ needs-decision (Nick's call, settings or hands), done, blocked.
 | N2 | Digits 0-9 in Handwriting Without Tears stroke order (1 plain line down, open-top 4, 5 hat last, 8 from the top centre), sourced in README.md | start | S | 3 | done |
 | N3 | Counting: after a star, a ten frame with as many dots as the number | start | S | 2 | done |
 | N4 | Deploy to metacrystal.com/number-tracer.html: `tools/deploy.ps1` with the site's SSH login (no repo secret), a test-only workflow; then link it from the site's Projects and Steven pages | start | S | 3 | done |
-| N5 | Check it by hand on a real phone and a tablet: both modes, every digit, a resize, a rotation, a reload | start | S | 3 | needs-decision (Nick's hands: checklist below) |
+| N5 | Check it by hand on a real phone and a tablet: both modes, every digit and shape, a resize, a rotation, a reload | start | S | 3 | needs-decision (Nick's hands: checklist below) |
 | N6 | Watch a child trace a few numbers; check the ten frame shows long enough to count (it goes with the message after 1.8 s) and tune if not | N3 | S | 2 | done (the frame stays until a tap; watching a child is in N5's checklist) |
 | N7 | Blocks mode draws digits in the system font (Arial Black), whose 4 is closed at the top while Lines teaches HWT's open 4; draw the Blocks digits from the paths instead, or accept the difference | N2 | M | 1 | done (N13) |
 | N8 | Check the digit strokes against a second scheme: Zaner-Bloser's numeral pages (not in its public samples) and HWT's arrow pictures (only its text was read), mainly the direction of 0 and 9 and where 6 starts | N2 | S | 2 | needs-decision (ZB text agrees on 1-7 and 9, see README; the 0's direction, the 8 and the start points need ZB's numeral picture page read by eye: a 650 KB PDF download, Nick's OK) |
-| N9 | Shapes (circle, square, triangle, star) as a second set, traced the same way | start (out of scope for now) | M | 2 | needs-decision (out of scope until Nick says build it) |
+| N9 | Shapes (circle, square, triangle, star) as a second set, traced the same way | start (out of scope for now) | M | 2 | done (Nick, 2026-12-21: "build it"; the 12 / ○△ button, each shape one stroke from the top, anticlockwise) |
 | N10 | Run the full mutation check once (`node tools/mutate.mjs --work $env:TEMP\nt-mutants-new`, about an hour) and record the result here | start | S | 1 | done (61 of 63 killed; tests added for the 2 survivors) |
 | N11 | Add a licence (the repo has none, like letter-tracer) | start | S | 1 | done (MIT) |
 | N12 | A closed loop (0, 8) starts wherever the finger meets it going the right way, not only at the top: Nick traced the 0 from elsewhere and needed two laps | Nick's live test | S | 3 | done |
@@ -53,6 +53,10 @@ needs-decision (Nick's call, settings or hands), done, blocked.
   already earns a star.
 - N9: shapes stay out of scope until Nick asks for them.
 
+## Decisions (Nick, 2026-12-21)
+
+- N9: build the shapes set ("build it").
+
 ## N5 checklist (Nick, on a real phone and a tablet)
 
 Open metacrystal.com/number-tracer.html after the deploy. On each device:
@@ -67,6 +71,15 @@ Open metacrystal.com/number-tracer.html after the deploy. On each device:
 6. Pinch to zoom on the top bar: the page zooms (N20). Pinching on the drawing area should not zoom it.
 7. If you can, watch a child trace a few numbers. Note anything they get stuck on, and whether they count
    the dots before tapping on.
+8. Shapes (N9): tap the **12** button at the top. It turns into ○△ and shows a circle; tap it again and you
+   are back on the same number. On a phone held upright the button, ◀, the shape and ▶ all fit on the top bar
+   and are easy to hit with a finger.
+9. In Lines, trace the circle, square, triangle and star, each from the pulsing dot at the top, going down
+   the left side first. Each earns a star, and the ten frame shows 0, 4, 3 and 5 dots. Then trace the square
+   starting halfway up its right side, still going the arrow's way round: that earns a star too. The wrong
+   way round should colour nothing in.
+10. The star in one line is the hardest: note whether a child can follow it, or loses the way at the
+    crossings. Try Blocks on the star and the triangle too, and the shape picker (tap the shape at the top).
 
 Report what failed and on which device; the row closes when every step passes.
 
@@ -82,3 +95,10 @@ Report what failed and on which device; the row closes when every step passes.
   `8cfccd0` killed 61 of 63 mutants; M52 (a rescale may star) and M60 (a star mid-stroke) survived, and
   `tests/backlog.spec.mjs` now kills both. Suite: 173 tests. Balance run after N19 (7,440 scenarios): every rule holds;
   overshooting the Blocks 1 by 10 px now stars 50% of the time (was a third).
+- **N9** (2026-12-21, Nick's "build it"): a second set, circle, square, triangle and star (`PATHS_SH`), on the
+  same engine. A **12** / ○△ button in the top bar switches sets (letter-tracer's case-button pattern), each
+  set keeps its place, and the picker shows the four shapes drawn from their paths. Scheme (README "Shapes
+  and stroke order"): one closed stroke each, from the top, down the left first (anticlockwise, as the 0);
+  a lap may start anywhere going that way. After a star the ten frame counts corners (the star's points).
+  Suite: 208 tests (35 new in `tests/shapes.spec.mjs`), script lines 100% covered. `tools/screens.mjs`
+  traces each shape to a star by touch at phone and tablet size in both modes. The hands-on check is in N5.

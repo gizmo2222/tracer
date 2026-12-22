@@ -1,6 +1,7 @@
 # Number Tracer
 
-A number-tracing app for young children: the digits 0 to 9, with a finger on a phone or tablet, or a mouse.
+A number-tracing app for young children: the digits 0 to 9, and a second set of shapes (circle, square,
+triangle, star; N9), with a finger on a phone or tablet, or a mouse.
 One file, `index.html`: CSS, markup and one classic `<script>`. No build step, no dependencies, no server code.
 How it plays, the tuning constants and the source for each digit's strokes are in `README.md`.
 
@@ -51,7 +52,8 @@ The tools (mutation check, balance run, screenshots) are in `tools/README.md`.
 
 Rules the tests hold you to: the README's tuning table is pinned to the constants (change both); each
 digit's stroke start points are pinned in `tests/digits.spec.mjs` (`STARTS`), so a change to `PATHS_DG`
-changes that table and the README's sources table together; a line a mutant targets keeps its `find` text in
+changes that table and the README's sources table together, and likewise `PATHS_SH` with
+`SHAPE_STARTS` in `tests/shapes.spec.mjs` and the README's shapes table; a line a mutant targets keeps its `find` text in
 step (`tests/tools.spec.mjs` fails otherwise); the CSP meta in `index.html` names the script's SHA-256, so
 after any edit to the script run `node tools/csp-hash.mjs --fix` (a test fails otherwise).
 
@@ -68,8 +70,9 @@ metacrystal.com Projects and Steven pages link to it (repo `F:\dev\metacrystal-s
 
 ## How the code fits together
 
-- Numbers live in a 0-100 square (`PATHS_DG`); `letterTransform` fits the digits' common box (`DIGIT_BOX`),
-  not the whole square, to the canvas. Each `M` sub-path is one stroke, in writing order and
+- Numbers live in a 0-100 square (`PATHS_DG`); `letterTransform` fits the set's common box (`letterBox`:
+  `DIGIT_BOX`, or `SHAPE_BOX` for the shapes), not the whole square, to the canvas. The shapes are `PATHS_SH`,
+  in picker order in `SHAPES`; `isShapes` picks the set and `getLetter` / `getPathStr` follow it. Each `M` sub-path is one stroke, in writing order and
   direction (Handwriting Without Tears numerals), so the path data is the stroke order.
 - Two stacked canvases: `guide-canvas` (the number, guide, start dot) and `draw-canvas` (the child's ink).
 - The child's ink is logged in the 0-100 square (`inkLog`) so resizes, rotation, size and theme changes

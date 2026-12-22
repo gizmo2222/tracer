@@ -14,7 +14,7 @@
   {"id": "M13", "area": "controls","find": "renderLetter(true);   // the ink scales with the letter", "replace": "renderLetter();"},
   {"id": "M14", "area": "themes",  "find": "renderLetter(true);   // redraw the child's ink in the new colours", "replace": "renderLetter();"},
   {"id": "M15", "area": "controls","find": "  isLineMode = !isLineMode;\n  syncControls();\n  savePrefs();", "replace": "  isLineMode = !isLineMode;\n  syncControls();"},
-  {"id": "M16", "area": "controls","find": "btn.classList.toggle('active', i === digitIndex)", "replace": "btn.classList.toggle('active', i === 0)"},
+  {"id": "M16", "area": "controls","find": "btn.classList.toggle('active', i === cur)", "replace": "btn.classList.toggle('active', i === 0)"},
   {"id": "M17", "area": "controls","find": "e.key === 'Enter' || e.key === ' '", "replace": "e.key === 'Enter'"},
   {"id": "M18", "area": "controls","find": "on('grid-overlay', e => { if (e.target === e.currentTarget) closeGrid(); });", "replace": "on('grid-overlay', e => { closeGrid(); });"},
   {"id": "M19", "area": "controls","find": "sizeStepIndex === SIZE_STEPS.length - 1;", "replace": "sizeStepIndex === SIZE_STEPS.length;"},

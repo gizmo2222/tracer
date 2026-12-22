@@ -1,7 +1,7 @@
 // The numbers 0-9: each traces to a star in Lines and Blocks mode, starts where the handwriting
 // sources in README.md say, and a star shows a ten frame with that many dots (counting).
 import { test, expect } from './fixtures.mjs';
-import { loadApp, traceLetter, state, saved, densify, mouseStroke } from './helpers.mjs';
+import { loadApp, traceLetter, state, saved, densify, mouseStroke, passAlong, colourIn, countFrame } from './helpers.mjs';
 
 const display = page => page.locator('#letter-display');
 
@@ -19,48 +19,6 @@ const STARTS = {
   8: [[50, 5]],              // top centre, an S, then back up
   9: [[80, 30]],             // round, then down
 };
-
-// Colours the solid Blocks number in row by row with the mouse, `gap` CSS px apart
-// Blocks mode: each stroke of the number's path, sampled every 2 units, in client px (one pass along it)
-const passAlong = page => page.evaluate(() => {
-  const r = drawCanvas.getBoundingClientRect();
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  document.body.appendChild(svg);
-  const out = getPathStr().split(/(?=M)/).map(d => {
-    const el = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    el.setAttribute('d', d);
-    svg.appendChild(el);
-    const L = el.getTotalLength(), pts = [];
-    for (let t = 0; t <= L; t += 2) { const q = el.getPointAtLength(t), p = fromLetterSpace([q.x, q.y]); pts.push([r.left + p.x, r.top + p.y]); }
-    return pts;
-  });
-  svg.remove();
-  return out;
-});
-
-async function colourIn(page, gap = 14) {
-  const rows = await page.evaluate(g => {
-    const r = drawCanvas.getBoundingClientRect(), out = [];
-    for (let cy = 0; cy < mapHeight / dpr; cy += g) {
-      const y = Math.round(cy * dpr);
-      for (let x = 0; x < mapWidth;) {
-        while (x < mapWidth && !solidAt(x, y)) x++;
-        const a = x;
-        while (x < mapWidth && solidAt(x, y)) x++;
-        if (x > a) out.push([[r.left + a / dpr, r.top + cy], [r.left + (x - 1) / dpr, r.top + cy]]);
-      }
-    }
-    return out;
-  }, gap);
-  for (const run of rows) await mouseStroke(page, densify(run, 12));
-}
-
-// The ten frame as the page shows it: hidden or not, dots filled, label
-const countFrame = page => page.evaluate(() => {
-  const f = document.getElementById('count-frame');
-  return { hidden: f.hidden, cells: f.querySelectorAll('.count-cell').length,
-           dots: f.querySelectorAll('.count-cell.dot').length, label: f.getAttribute('aria-label') };
-});
 
 for (let d = 0; d <= 9; d++) {
   test(`${d} traces to a star in Lines, and the star counts ${d} dot${d === 1 ? '' : 's'}`, async ({ page }) => {
