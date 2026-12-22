@@ -1,9 +1,10 @@
-# Number Tracer
+# Tracer
 
 A tracing app for young children: capital and small letters (with word mode), the digits 0 to 9, and
-shapes (circle, square, triangle, star; N9), with a finger on a phone or tablet, or a mouse. It is becoming
-Tracer, one app for letters, numbers and shapes (N22, `docs/MERGE.md`): step 1 (the `SETS` registry and
-Settings) and step 2 (letter-tracer's letters, B11 note and word mode) are in; step 3 renames and deploys.
+shapes (circle, square, triangle, star; N9), with a finger on a phone or tablet, or a mouse. It is Tracer,
+letter-tracer and number-tracer merged into one app (N22, `docs/MERGE.md`): steps 1-3 (the `SETS` registry
+and Settings; letter-tracer's letters, B11 note and word mode; the rename and redirects) are in; step 4
+archives letter-tracer.
 One file, `index.html`: CSS, markup and one classic `<script>`. No build step, no dependencies, no server code.
 How it plays, the tuning constants and the source for each digit's strokes are in `README.md`.
 
@@ -11,7 +12,9 @@ It began as a sibling of `F:\dev\letter-tracer`, on a copy of that app's engine 
 Blocks modes, scoring, themes, CSP); step 2 of N22 brought its letters and word mode back in.
 letter-tracer is read-only from here: never edit, commit in or deploy that repo. The engine's names are kept
 (`renderLetter`, `getLetter`, `letterTransform`, `.letter-pick-btn`): "letter" in the code means the number
-on screen, so a fix can be carried between the two by name. Live at metacrystal.com/number-tracer.html.
+on screen, so a fix can be carried between the two by name. Live at metacrystal.com/tracer.html; the old
+pages `number-tracer.html` and `letter-tracer.html` are the redirects in `redirects/` (to `?set=numbers` and
+`?set=upper`). The storage key stays `numbertracer:v1`.
 
 ## Run
 
@@ -58,17 +61,19 @@ changes that table and the README's sources table together, and likewise `PATHS_
 `SHAPE_STARTS` in `tests/shapes.spec.mjs` and the README's shapes table, and `PATHS_UC` / `PATHS_LC` with
 `LETTER_STARTS` in `tests/letters.spec.mjs` and the README's letters section; a line a mutant targets keeps its `find` text in
 step (`tests/tools.spec.mjs` fails otherwise); the CSP meta in `index.html` names the script's SHA-256, so
-after any edit to the script run `node tools/csp-hash.mjs --fix` (a test fails otherwise).
+after any edit to the script run `node tools/csp-hash.mjs --fix` (a test fails otherwise; for a redirect page,
+add `--file redirects/<page>.html`). Specs written for numbers open it with `loadApp`, which adds
+`?set=numbers` unless the prefs it seeds pick a set; `tests/tracer.spec.mjs` covers `?set=` and the redirects.
 
 For look and feel, still check by hand in the browser: both modes, a resize, and a reload (settings are kept
 in localStorage under `numbertracer:v1`).
 
 ## Deploy
 
-Remote `gizmo2222/number-tracer`. `.github/workflows/test.yml` runs `npm test` on every push; it deploys nothing
+Remote `gizmo2222/number-tracer` (to be renamed `gizmo2222/tracer`). `.github/workflows/test.yml` runs `npm test` on every push; it deploys nothing
 and the repo holds no deploy secret. `tools/deploy.ps1` uploads `index.html` to
-`metacrystal.com/number-tracer.html` with the site's SSH login (`metacrystal-dh`), only from a clean `main` that
-matches `origin/main`, then checks the live page. A deploy needs Nick's OK, and so does a push to `main`. The
+`metacrystal.com/tracer.html`, and the two redirects beside it under their old names, with the site's SSH login (`metacrystal-dh`), only from a clean `main` that
+matches `origin/main`, then checks each live page. A deploy needs Nick's OK, and so does a push to `main`. The
 metacrystal.com Projects and Steven pages link to it (repo `F:\dev\metacrystal-site`).
 
 ## How the code fits together
@@ -76,7 +81,8 @@ metacrystal.com Projects and Steven pages link to it (repo `F:\dev\metacrystal-s
 - Sets are data (N22, design in `docs/MERGE.md`): `SETS` has one entry per set (now `upper`, `lower`,
   `numbers` and `shapes`), each with its items, paths, box, noun, mark, item names, optional ten-frame
   `count` and `words` (word mode in the picker; `traceWord`, `stepWord`, `applyWordLetter`).
-  `currentSet` and `setPos` (each set's place) pick the item; `getLetter`, `getPathStr`, `letterBox`,
+  `currentSet` (a new visitor's is `upper`; `readSetParam` takes `?set=`, `SET_ALIASES`) and `setPos` (each
+  set's place) pick the item; `getLetter`, `getPathStr`, `letterBox`,
   `itemNoun`, the picker, ◀ ▶ and `celebrate` read the set through `curSet()` with no per-set case. Settings
   (`openSettings`) shows a tile per set above the theme swatches; the set button cycles (`cycleSet`).
 - Numbers live in a 0-100 square (`PATHS_DG`), shapes in the same square (`PATHS_SH`, picker order in

@@ -123,6 +123,7 @@ test('every pinned action names its tag, and setup-node is a Node 24 release', (
 });
 
 // deploy.ps1 uploads only a clean main that matches origin/main; -WhatIf runs the checks and uploads nothing.
+// It uploads the app as tracer.html and the old pages' redirects under their own names (N22 step 3).
 test('deploy.ps1 refuses a dirty tree, an unpushed commit and another branch, and -WhatIf uploads nothing', () => {
   const ps = process.platform === 'win32' ? 'powershell' : 'pwsh';
   const git = (cwd, ...a) => spawnSync('git', a, { cwd, encoding: 'utf8' });
@@ -133,6 +134,8 @@ test('deploy.ps1 refuses a dirty tree, an unpushed commit and another branch, an
     git(dir, 'init', '-q', '-b', 'main', work);
     fs.mkdirSync(path.join(work, '.github'));
     fs.writeFileSync(path.join(work, 'index.html'), '<!DOCTYPE html>\n');
+    fs.mkdirSync(path.join(work, 'redirects'));
+    for (const f of ['number-tracer.html', 'letter-tracer.html']) fs.writeFileSync(path.join(work, 'redirects', f), '<!DOCTYPE html>\n');
     fs.writeFileSync(path.join(work, '.github', 'known_hosts'), '');
     const commit = (...a) => git(work, '-c', 'user.name=t', '-c', 'user.email=t@example.invalid', 'commit', '-q', ...a);
     git(work, 'add', '.');
@@ -143,7 +146,10 @@ test('deploy.ps1 refuses a dirty tree, an unpushed commit and another branch, an
       path.resolve('tools/deploy.ps1'), '-WhatIf', '-HostAlias', 'nt-no-such-host'], { cwd: work, encoding: 'utf8' });
     let r = run();
     expect(r.status, r.stderr).toBe(0);
-    expect(r.stdout).toContain('would run: put');
+    const puts = r.stdout.split(/\r?\n/).filter(l => l.startsWith('would run: put'));
+    expect(puts.map(l => l.match(/"([^"]*)"$/)[1])).toEqual(
+      ['metacrystal.com/tracer.html', 'metacrystal.com/number-tracer.html', 'metacrystal.com/letter-tracer.html']);
+    expect(puts[0]).toMatch(/index\.html" "/);
     fs.writeFileSync(path.join(work, 'index.html'), 'changed\n');
     r = run();
     expect(r.status).toBe(1);

@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9OQ7c/1AxJQiozdSzyIwcrtzr/tsI2I6zR01upfCwno='; base-uri 'none'; form-action 'none'">
+  <meta name="robots" content="noindex">
+  <title>Number Tracer is now Tracer</title>
+  <!-- Number Tracer became Tracer (N22). This page sends its visitors there with the set chosen: a ?set= of
+       their own is kept, else numbers. tools/deploy.ps1 uploads it as number-tracer.html. -->
+  <script>var q = new URLSearchParams(location.search); if (!q.get('set')) q.set('set', 'numbers'); location.replace('tracer.html?' + q + location.hash);</script>
+  <noscript><meta http-equiv="refresh" content="0; url=tracer.html?set=numbers"></noscript>
+</head>
+<body>
+  <p>Number Tracer is now Tracer: <a href="tracer.html?set=numbers">open Tracer</a>.</p>
+</body>
+</html>

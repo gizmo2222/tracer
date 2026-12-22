@@ -80,6 +80,8 @@ SHAPES_SEEN.forEach(([name, label, dots, frameLabel], i) => {
 });
 
 test('a scribble over a shape gets "try again", not a star', async ({ page }) => {
+  // About 30 s alone; it ran out at 60 s once when the machine was busy, so it gets three times as long
+  test.slow();
   await loadApp(page, { shapes: true, shape: 1 });
   const ring = await lapFrom(page, 0);
   // The lap, with a long detour off the square after each side

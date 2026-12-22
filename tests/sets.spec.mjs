@@ -184,9 +184,10 @@ test.describe('saved settings', () => {
     expect(await state(page)).toMatchObject({ set: 'numbers', letter: '2' });
   });
 
+  // A bad saved set falls back to the default for a new visitor, capitals (step 3 of N22)
   const BAD = [
-    ['a set that is not one',     { set: 'toString', pos: { numbers: 3 } },        'numbers', 3, 0],
-    ['a set that is a number',    { set: 1 },                                        'numbers', 0, 0],
+    ['a set that is not one',     { set: 'toString', pos: { numbers: 3 } },        'upper',   3, 0],
+    ['a set that is a number',    { set: 1 },                                        'upper',   0, 0],
     ['pos that is not an object', { set: 'shapes', pos: 'x', digit: 5, shape: 1 },   'shapes',  0, 0],
     ['pos past the last item',    { set: 'shapes', pos: { numbers: 10, shapes: 4 } }, 'shapes',  0, 0],
     ['pos negative or a string',  { pos: { numbers: -1, shapes: '2' } },             'numbers', 0, 0],

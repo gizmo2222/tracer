@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PqTLEoH6/yaG5HKssl5hmUiB6CMzqw7Wa6W6+7W+3No='; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
-  <meta name="description" content="Trace the numbers 0 to 9 with a finger or a mouse. Every number is free, with no ads, nothing to buy and no account, and nothing you do is sent anywhere.">
-  <title>Number Tracer</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cCH8Fwu/nULcEZoGiXunQKZQnY0TQLaLbaMQwEey/0w='; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="Trace capital and small letters, the numbers 0 to 9 and shapes with a finger or a mouse. All of it is free, with no ads, nothing to buy and no account, and nothing you do is sent anywhere.">
+  <title>Tracer</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -602,7 +602,7 @@
 
 <!-- Top bar -->
 <div id="topbar">
-  <div id="app-title">NUMBER TRACER</div>
+  <div id="app-title">TRACER</div>
   <button class="btn" id="settings-btn" style="padding:5px 10px;font-size:1.25rem" title="Settings" aria-label="Settings">⚙️</button>
   <button class="btn" id="set-btn" title="What to trace" aria-label="123 numbers: switch to shapes">123</button>
   <div id="nav">
@@ -842,6 +842,8 @@ const SETS = {
   },
 };
 const SET_IDS = Object.keys(SETS);
+// Other names ?set= takes: letter-tracer's own words for its sets, and plain ones
+const SET_ALIASES = { letters: 'upper', capitals: 'upper', small: 'lower', digits: 'numbers' };
 
 // ─── Themes ───────────────────────────────────────────────
 const THEMES = {
@@ -996,7 +998,7 @@ function closeOverlay(id) {
 }
 
 // ─── State ───────────────────────────────────────────────
-let currentSet    = 'numbers';   // the set on screen, a key of SETS; Settings and the set button switch
+let currentSet    = 'upper';     // the set on screen, a key of SETS; Settings, the set button and ?set= switch
 const setPos      = Object.fromEntries(SET_IDS.map(id => [id, 0]));   // each set's own place in its items
 let lettersMerged = false;  // letter-tracer's stars have been added here (once; see loadPrefs)
 let placesMerged  = false;  // ...and its places (letter, word, note), which step 2 of N22 reads (once)
@@ -1115,6 +1117,24 @@ function mergeLetterPlaces(lt, firstVisit) {
   if (Number.isInteger(d) && d >= 0 && d < DIGITS.length) setPos.numbers = d;
 }
 
+// ?set=upper|lower|numbers|shapes (or an alias) opens that set; the old pages redirect here with one.
+// It wins over the saved set and leaves word mode, as choosing a set does; a bad value is ignored. The
+// parameter is then taken off the address, so a reload keeps whatever the child picks next.
+function readSetParam() {
+  let id;
+  try { id = new URLSearchParams(location.search).get('set'); } catch { return; }
+  if (id === null) return;
+  id = id.toLowerCase();
+  if (own(SET_ALIASES, id)) id = SET_ALIASES[id];
+  if (own(SETS, id)) { currentSet = id; wordOn = false; }
+  try {
+    const q = new URLSearchParams(location.search);
+    q.delete('set');
+    const rest = q.toString();
+    history.replaceState(history.state, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
+  } catch { /* a file: page may refuse; the set is open either way */ }
+}
+
 function savePrefs() {
   try {
     localStorage.setItem(STORE_KEY, JSON.stringify({
@@ -1137,6 +1157,7 @@ let dpr           = Math.min(window.devicePixelRatio || 1, 3);   // re-read on e
 // ─── Init ─────────────────────────────────────────────────
 function init() {
   loadPrefs();
+  readSetParam();
   applyThemeVars(activeThemeName);
   syncControls();
   document.getElementById('shapes-note').hidden = shapesSeen >= SHAPES_VERSION;

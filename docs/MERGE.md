@@ -79,13 +79,41 @@ is read-only from here. Status: approved by Nick on 2026-12-21 with the choices 
 | 3 | Rename, redirect pages, deploy, site links (Nick's OK for each push, deploy and rename) | S |
 | 4 | Archive letter-tracer and move its open rows (Nick's OK) | S |
 
+## Step 3: what was built (2026-12-22)
+
+- **The name.** The page title, meta description, top-bar title, README and CLAUDE.md say Tracer; the
+  test harness's package name is `tracer`. The storage key stays `numbertracer:v1` (renaming it would need
+  one more one-time read and buys nothing a visitor sees).
+- **Default set.** A new visitor on a bare tracer.html starts on capitals (`upper`), the first set in
+  `SETS` order, as letter-tracer did. Specs written for numbers open it with `?set=numbers` (`loadApp`).
+- **`?set=`** (`readSetParam`, after `loadPrefs`): `upper`, `lower`, `numbers`, `shapes`, any case, and
+  the aliases `letters`, `capitals`, `small`, `digits` (letter-tracer's word for its numbers) in
+  `SET_ALIASES`. It always wins over the saved set (the link says which set to open) and leaves word mode,
+  as choosing a set does; each set keeps its place. A bad value is ignored. The parameter is then taken off
+  the address (`history.replaceState`), so a reload keeps whatever the child picks next. Nick may prefer
+  "only on a first visit": then a returning visitor from an old bookmark keeps their own set. It is a
+  one-line change in `readSetParam`.
+- **Redirects** (`redirects/number-tracer.html`, `redirects/letter-tracer.html`): one script under the
+  page's own CSP hash sends the visitor to `tracer.html` with the rest of the query and the hash, adding
+  `set=numbers` or `set=upper` when there is no `set`; with script off a `<noscript>` refresh goes to the
+  same place and a plain link shows. `noindex`. `tests/tracer.spec.mjs` loads them beside a copy of the app.
+- **Deploy.** `tools/deploy.ps1` uploads `index.html` as `tracer.html` and the two redirects under the old
+  names in one SFTP batch, then checks each live file's SHA-256.
+- **Site links** (`F:\dev\metacrystal-site`, branch `claude/tracer-links`): the Projects and Steven pages
+  keep their two cards, now titled "Tracer: handwriting practice for letters / for numbers" and linking to
+  `/tracer.html?set=upper` and `?set=numbers`; the screenshots are the old ones. One Tracer card with a new
+  screenshot is a possible later change.
+- **letter-tracer's own deploy.** Its GitHub Actions workflow uploads its `index.html` to
+  `letter-tracer.html` on a push to its main, which would overwrite the redirect. Nothing may be pushed
+  there before step 4 archives it.
+
 ## Step 2: what was built (2026-12-22)
 
 - **Sets.** `upper` (Capitals, mark ABC) and `lower` (Small letters, mark abc) come first in `SETS`, so the
   set button and the Settings tiles go ABC, abc, 123, Shapes. Their paths are letter-tracer's `PATHS_UC` and
   `PATHS_LC` unchanged (B11's order included). Each set is fitted by its own common box (`UC_BOX`
   [5, 5, 95, 96], `LC_BOX` [10, 5, 90, 97]), so a small a sits on the line below the x-height, as in
-  letter-tracer. The letters have no `count`, so no ten frame. The default set for a new visitor stays
+  letter-tracer. The letters have no `count`, so no ten frame. The default set for a new visitor stayed
   `numbers` until step 3 (the page is still number-tracer.html; `?set=` will pick).
 - **Word mode** (`word`, `wordPos`, `wordOn`, `traceWord`, `stepWord`, `applyWordLetter`) is offered in the
   picker of a set with `words: true`. Each letter of the word puts its own set on screen by its case.

@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4diEB8YlA7AxE+Tn4/aJbkdHkjYtm5gBgpPba14NjMY='; base-uri 'none'; form-action 'none'">
+  <meta name="robots" content="noindex">
+  <title>Letter Tracer is now Tracer</title>
+  <!-- Letter Tracer became Tracer (N22). This page sends its visitors there with the set chosen: a ?set= of
+       their own is kept, else upper. tools/deploy.ps1 uploads it as letter-tracer.html. -->
+  <script>var q = new URLSearchParams(location.search); if (!q.get('set')) q.set('set', 'upper'); location.replace('tracer.html?' + q + location.hash);</script>
+  <noscript><meta http-equiv="refresh" content="0; url=tracer.html?set=upper"></noscript>
+</head>
+<body>
+  <p>Letter Tracer is now Tracer: <a href="tracer.html?set=upper">open Tracer</a>.</p>
+</body>
+</html>

@@ -1,10 +1,10 @@
-# Number Tracer
+# Tracer
 
 A tracing app for young children: capital letters, small letters, the digits 0 to 9, and shapes (circle, square, triangle, star), with a trace-your-own-word mode on the letters. One HTML file, no build step, no server code. Works with a finger on a phone or tablet, or with a mouse.
 
-It is becoming **Tracer** (N22, [docs/MERGE.md](docs/MERGE.md)): [letter-tracer](../letter-tracer)'s letters, word mode and stroke order were brought into this app's engine in step 2; the rename and redirects are step 3.
+Tracer is letter-tracer and number-tracer merged into one app (N22, [docs/MERGE.md](docs/MERGE.md)): this repo was number-tracer, and [letter-tracer](../letter-tracer)'s letters, word mode and stroke order were brought into its engine.
 
-Live at **[metacrystal.com/number-tracer.html](https://metacrystal.com/number-tracer.html)**.
+Live at **[metacrystal.com/tracer.html](https://metacrystal.com/tracer.html)**. A new visitor starts on capitals; `?set=upper`, `lower`, `numbers` or `shapes` opens a set (also `letters`, `capitals`, `small` and `digits`), wins over the saved one and leaves word mode, and a bad value is ignored. The old pages, `number-tracer.html` and `letter-tracer.html`, are small redirects (`redirects/`) to `tracer.html?set=numbers` and `?set=upper`; a `?set=` of their own is kept, and with script off they refresh to the same place and show a plain link.
 
 Everything here is free. No ads, nothing to buy, no account, and nothing you do is sent anywhere: settings are kept in the browser's localStorage on the device, and the page's Content-Security-Policy blocks every connection. The picker says so in one line.
 
@@ -35,7 +35,7 @@ Pick a letter, number or shape (tap the big one at the top, or use ◀ ▶), the
 | **Lines / Blocks** | Switch mode |
 | **Clear** | Start the number again |
 
-The theme, mode, size, set, each set's place, the word and the star count are saved in the browser (localStorage key `numbertracer:v1`: `set` and `pos`, such as `{ "upper": 4, "lower": 4, "numbers": 7, "shapes": 2 }`, and `word`, `wordPos`, `wordOn`) and come back next visit. Settings saved before the sets came in (`shapes`, `digit`, `shape`) are still read. If letter-tracer (same site) has saved settings, they are read once and its own key is left as it is: its stars are added here (`lettersMerged`), and its places land in their sets (`placesMerged`): its one letter in both letter sets, and its word. On a first visit here its theme, mode, size, set (capitals, small letters or numbers), number and word mode are taken too. Rotating a tablet or resizing the window keeps what's been drawn.
+The theme, mode, size, set, each set's place, the word and the star count are saved in the browser (localStorage key `numbertracer:v1`, kept from before the rename: `set` and `pos`, such as `{ "upper": 4, "lower": 4, "numbers": 7, "shapes": 2 }`, and `word`, `wordPos`, `wordOn`) and come back next visit. Settings saved before the sets came in (`shapes`, `digit`, `shape`) are still read. If letter-tracer (same site) has saved settings, they are read once and its own key is left as it is: its stars are added here (`lettersMerged`), and its places land in their sets (`placesMerged`): its one letter in both letter sets, and its word. On a first visit here its theme, mode, size, set (capitals, small letters or numbers), number and word mode are taken too. Rotating a tablet or resizing the window keeps what's been drawn.
 
 ### Sets
 
@@ -153,9 +153,9 @@ npm test
 
 ## Deploy
 
-The repo is `gizmo2222/number-tracer`. `.github/workflows/test.yml` runs `npm test` on every push and pull request; it deploys nothing, so the repo holds no deploy secret.
+The repo is `gizmo2222/number-tracer` (to be renamed `gizmo2222/tracer`). `.github/workflows/test.yml` runs `npm test` on every push and pull request; it deploys nothing, so the repo holds no deploy secret.
 
-`tools/deploy.ps1` uploads `index.html` to `metacrystal.com/number-tracer.html` over SFTP with the SSH login already set up for the metacrystal.com site (the `metacrystal-dh` host in `$HOME\.ssh\config`). It deploys only a clean `main` that matches `origin/main`, pins the server's host keys from `.github/known_hosts`, and then checks that the live page matches `index.html`. Push `main`, wait for the Test run to pass, then:
+`tools/deploy.ps1` uploads `index.html` to `metacrystal.com/tracer.html`, and the two redirects in `redirects/` to `number-tracer.html` and `letter-tracer.html` beside it, over SFTP with the SSH login already set up for the metacrystal.com site (the `metacrystal-dh` host in `$HOME\.ssh\config`). It deploys only a clean `main` that matches `origin/main`, pins the server's host keys from `.github/known_hosts`, and then checks that each live page matches its file. Push `main`, wait for the Test run to pass, then:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools\deploy.ps1

@@ -1,24 +1,26 @@
 <#
 .SYNOPSIS
-Uploads index.html to metacrystal.com/number-tracer.html over SFTP, then checks the live page matches.
+Uploads Tracer to metacrystal.com/tracer.html, and the two old pages' redirects, then checks each live file.
 
 .DESCRIPTION
-Uses the SSH login already set up for the metacrystal.com site (the metacrystal-dh host in
-$HOME\.ssh\config), so this repo holds no deploy secret. The server's host keys are pinned in
-.github\known_hosts. It deploys only a clean main that matches origin/main, so what is live is
-always a pushed commit that passed CI. Exits 1 on any failure.
+Uploads index.html as tracer.html, and redirects\number-tracer.html and redirects\letter-tracer.html
+under their own names, so the old addresses open Tracer with their set chosen (N22). Uses the SSH login
+already set up for the metacrystal.com site (the metacrystal-dh host in $HOME\.ssh\config), so this repo
+holds no deploy secret. The server's host keys are pinned in .github\known_hosts. It deploys only a clean
+main that matches origin/main, so what is live is always a pushed commit that passed CI. Exits 1 on any
+failure.
 
 .PARAMETER HostAlias
 The SSH host to upload to, as named in $HOME\.ssh\config. Default metacrystal-dh.
 
-.PARAMETER RemotePath
-Where the page goes, relative to the login's home folder. Default metacrystal.com/number-tracer.html.
+.PARAMETER RemoteDir
+The folder the pages go in, relative to the login's home folder. Default metacrystal.com.
 
-.PARAMETER Url
-The live address to check after the upload. Default https://metacrystal.com/number-tracer.html.
+.PARAMETER BaseUrl
+The live address of that folder, to check each page after the upload. Default https://metacrystal.com.
 
 .PARAMETER WhatIf
-Runs the checks and shows the upload without doing it.
+Runs the checks and shows the uploads without doing them.
 
 .EXAMPLE
 powershell -ExecutionPolicy Bypass -File tools\deploy.ps1 -WhatIf
@@ -26,8 +28,8 @@ powershell -ExecutionPolicy Bypass -File tools\deploy.ps1 -WhatIf
 [CmdletBinding(SupportsShouldProcess = $true)]
 param(
     [string]$HostAlias = 'metacrystal-dh',
-    [string]$RemotePath = 'metacrystal.com/number-tracer.html',
-    [string]$Url = 'https://metacrystal.com/number-tracer.html'
+    [string]$RemoteDir = 'metacrystal.com',
+    [string]$BaseUrl = 'https://metacrystal.com'
 )
 
 function Stop-Deploy([string]$Why) {
@@ -38,9 +40,16 @@ function Stop-Deploy([string]$Why) {
 $repo = (git rev-parse --show-toplevel 2>$null)
 if (-not $repo) { Stop-Deploy 'not in a git repo' }
 $repo = $repo.Trim()
-$page = Join-Path $repo 'index.html'
+# Local file (from the repo root) and the name it is served under
+$files = [ordered]@{
+    'index.html'                   = 'tracer.html'
+    'redirects/number-tracer.html' = 'number-tracer.html'
+    'redirects/letter-tracer.html' = 'letter-tracer.html'
+}
+foreach ($f in $files.Keys) {
+    if (-not (Test-Path (Join-Path $repo $f))) { Stop-Deploy "$f is missing" }
+}
 $hosts = Join-Path $repo '.github/known_hosts'
-if (-not (Test-Path $page)) { Stop-Deploy 'index.html is missing' }
 if (-not (Test-Path $hosts)) { Stop-Deploy '.github/known_hosts is missing' }
 
 $branch = (git -C $repo rev-parse --abbrev-ref HEAD).Trim()
@@ -52,9 +61,10 @@ $head = (git -C $repo rev-parse HEAD).Trim()
 $remote = (git -C $repo rev-parse origin/main).Trim()
 if ($head -ne $remote) { Stop-Deploy "main ($head) does not match origin/main ($remote); push or pull first" }
 
-$batch = "put `"$page`" `"$RemotePath`""
-if (-not $PSCmdlet.ShouldProcess("$HostAlias`:$RemotePath", "upload index.html ($($head.Substring(0, 7)))")) {
-    Write-Output "would run: $batch"
+$puts = foreach ($f in $files.Keys) { "put `"$(Join-Path $repo $f)`" `"$RemoteDir/$($files[$f])`"" }
+$batch = $puts -join "`n"
+if (-not $PSCmdlet.ShouldProcess("$HostAlias`:$RemoteDir", "upload $($files.Values -join ', ') ($($head.Substring(0, 7)))")) {
+    foreach ($p in $puts) { Write-Output "would run: $p" }
     exit 0
 }
 
@@ -67,15 +77,21 @@ try {
     Remove-Item $batchFile -Force -ErrorAction SilentlyContinue
 }
 
-$live = [System.IO.Path]::GetTempFileName()
-try {
-    # TLS 1.2 is not on by default in Windows PowerShell 5.1.
-    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-    Invoke-WebRequest -Uri "$Url`?v=$head" -OutFile $live -UseBasicParsing -ErrorAction Stop
-    $want = (Get-FileHash $page -Algorithm SHA256).Hash
-    $got = (Get-FileHash $live -Algorithm SHA256).Hash
-    if ($want -ne $got) { Stop-Deploy "the live page does not match index.html (live $got, local $want)" }
-} finally {
-    Remove-Item $live -Force -ErrorAction SilentlyContinue
+# TLS 1.2 is not on by default in Windows PowerShell 5.1.
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+foreach ($f in $files.Keys) {
+    $url = "$BaseUrl/$($files[$f])"
+    $live = [System.IO.Path]::GetTempFileName()
+    try {
+        Invoke-WebRequest -Uri "$url`?v=$head" -OutFile $live -UseBasicParsing -ErrorAction Stop
+        $want = (Get-FileHash (Join-Path $repo $f) -Algorithm SHA256).Hash
+        $got = (Get-FileHash $live -Algorithm SHA256).Hash
+        if ($want -ne $got) { Stop-Deploy "$url does not match $f (live $got, local $want)" }
+    } catch {
+        Stop-Deploy "cannot fetch $url ($($_.Exception.Message))"
+    } finally {
+        Remove-Item $live -Force -ErrorAction SilentlyContinue
+    }
+    Write-Output "checked $url"
 }
-Write-Output "deployed $($head.Substring(0, 7)) to $Url"
+Write-Output "deployed $($head.Substring(0, 7)) to $BaseUrl/tracer.html"

@@ -6,6 +6,10 @@ export const APP_URL = pathToFileURL(path.resolve('index.html')).href;
 export const STORE_KEY = 'numbertracer:v1';
 export const LETTER_KEY = 'lettertracer:v1';   // letter-tracer's settings, which the app reads once
 
+// A new visitor starts on capitals (step 3 of N22). Most specs were written for numbers, so loadApp opens
+// numbers with ?set= unless the prefs it seeds choose a set themselves (word mode picks by the word).
+const choosesSet = prefs => prefs !== null && typeof prefs === 'object' && ['set', 'shapes', 'wordOn'].some(k => k in prefs);
+
 // Opens the app. prefs (optional) are written to localStorage before the script runs.
 export async function loadApp(page, prefs) {
   if (prefs !== undefined) {
@@ -16,7 +20,7 @@ export async function loadApp(page, prefs) {
       }
     }, [STORE_KEY, typeof prefs === 'string' ? prefs : JSON.stringify(prefs)]);
   }
-  await page.goto(APP_URL);
+  await page.goto(choosesSet(prefs) ? APP_URL : APP_URL + '?set=numbers');
   await page.waitForFunction(() => typeof strokes !== 'undefined' && guideCanvas.width > 0);
 }
 
