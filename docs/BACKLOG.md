@@ -1,7 +1,8 @@
 # Backlog
 
-Open work for number-tracer, started 2026-12-16 as a sibling of letter-tracer (same engine, digits 0-9 only;
-letter-tracer stays untouched). Rows N1-N3 are done at the start; the rest are open.
+Open work for Tracer (number-tracer until N22), started 2026-12-16 as a sibling of letter-tracer (same
+engine, digits 0-9 only). N22 merged letter-tracer in and archived it; its open rows B2 and B6 are now in
+N5's checklist (source: letter-tracer's `docs/BACKLOG.md`). Rows N1-N3 are done at the start.
 
 Size: S under an hour, M a session, L several sessions. Value: 3 high, 1 low. Status: todo,
 needs-decision (Nick's call, settings or hands), done, blocked.
@@ -12,7 +13,7 @@ needs-decision (Nick's call, settings or hands), done, blocked.
 | N2 | Digits 0-9 in Handwriting Without Tears stroke order (1 plain line down, open-top 4, 5 hat last, 8 from the top centre), sourced in README.md | start | S | 3 | done |
 | N3 | Counting: after a star, a ten frame with as many dots as the number | start | S | 2 | done |
 | N4 | Deploy to metacrystal.com/number-tracer.html: `tools/deploy.ps1` with the site's SSH login (no repo secret), a test-only workflow; then link it from the site's Projects and Steven pages | start | S | 3 | done |
-| N5 | Check it by hand on a real phone and a tablet: both modes, every digit and shape, a resize, a rotation, a reload | start | S | 3 | needs-decision (Nick's hands: checklist below) |
+| N5 | Check it by hand on a real phone and a tablet: both modes, every set (letters, digits, shapes), a resize, a rotation, a reload; with letter-tracer's B2 and B6 (N22 step 4) | start | S | 3 | needs-decision (Nick's hands: checklist below) |
 | N6 | Watch a child trace a few numbers; check the ten frame shows long enough to count (it goes with the message after 1.8 s) and tune if not | N3 | S | 2 | done (the frame stays until a tap; watching a child is in N5's checklist) |
 | N7 | Blocks mode draws digits in the system font (Arial Black), whose 4 is closed at the top while Lines teaches HWT's open 4; draw the Blocks digits from the paths instead, or accept the difference | N2 | M | 1 | done (N13) |
 | N8 | Check the digit strokes against a second scheme: Zaner-Bloser's numeral pages (not in its public samples) and HWT's arrow pictures (only its text was read), mainly the direction of 0 and 9 and where 6 starts | N2 | S | 2 | needs-decision (ZB text agrees on 1-7 and 9, see README; the 0's direction, the 8 and the start points need ZB's numeral picture page read by eye: a 650 KB PDF download, Nick's OK) |
@@ -29,7 +30,7 @@ needs-decision (Nick's call, settings or hands), done, blocked.
 | N19 | Lines numbers are small on a phone (the 0 fills about 45% of the width at the default size; Blocks looks bigger at the same setting) | review 2026-12-17 | S | 1 | done (digits fitted to the screen; the 0 fills about 62%) |
 | N20 | Accessibility: the mode button's aria-label hides its visible Lines/Blocks text; dialogs have no focus trap; `user-scalable=no` blocks pinch zoom | review 2026-12-17 | S | 1 | done |
 | N21 | Blocks: colouring the 1 in rows that overshoot each edge by 10 px stars only a third of the time (balance run); thin bands punish overshoot | balance 2026-12-17 | S | 1 | decided against (Nick: one pass along the 1 already stars) |
-| N22 | Merge letter-tracer into this app: one app whose set (capitals, small letters, numbers, shapes, later more) is chosen in Settings; design in [MERGE.md](MERGE.md) | Nick 2026-12-21 | L | 3 | todo: step 1 done 2026-12-21, merged to main 2026-12-22 (e57cbef) (`SETS` registry, ⚙ Settings with set tiles, the set button cycles the sets, prefs `set`/`pos`, letter-tracer's stars merged once); step 2 done 2026-12-22, merged to main 2026-12-22 (11d8f45) (capitals and small letters as sets, B11's stroke order and its one-time note, word mode, letter-tracer's places merged once, four Settings tiles in one row on a phone; MERGE.md "Step 2"); step 3 built 2026-12-22 (the name Tracer, `?set=`, a new visitor on capitals, redirect pages, `deploy.ps1` uploads `tracer.html` and both redirects, site links on metacrystal-site branch `claude/tracer-links`; MERGE.md "Step 3"), merged and pushed 2026-12-22 (310162d, CI green), repo renamed `gizmo2222/tracer` 2026-12-22, deployed 2026-12-22 (240a47b; tracer.html, and number-tracer.html and letter-tracer.html as redirects, all checked live in a browser); site links on metacrystal-site branch `claude/tracer-links` (a831cfb) pushed 2026-12-22, live once Nick merges it into the site's main (a push there deploys the site); step 3 done; next step 4, archive letter-tracer and move its rows (B2, B6 to N5), with Nick's OK |
+| N22 | Merge letter-tracer into this app: one app whose set (capitals, small letters, numbers, shapes, later more) is chosen in Settings; design in [MERGE.md](MERGE.md) | Nick 2026-12-21 | L | 3 | todo: step 1 done 2026-12-21, merged to main 2026-12-22 (e57cbef) (`SETS` registry, ⚙ Settings with set tiles, the set button cycles the sets, prefs `set`/`pos`, letter-tracer's stars merged once); step 2 done 2026-12-22, merged to main 2026-12-22 (11d8f45) (capitals and small letters as sets, B11's stroke order and its one-time note, word mode, letter-tracer's places merged once, four Settings tiles in one row on a phone; MERGE.md "Step 2"); step 3 built 2026-12-22 (the name Tracer, `?set=`, a new visitor on capitals, redirect pages, `deploy.ps1` uploads `tracer.html` and both redirects, site links on metacrystal-site branch `claude/tracer-links`; MERGE.md "Step 3"), merged and pushed 2026-12-22 (310162d, CI green), repo renamed `gizmo2222/tracer` 2026-12-22, deployed 2026-12-22 (240a47b; tracer.html, and number-tracer.html and letter-tracer.html as redirects, all checked live in a browser); site links on metacrystal-site branch `claude/tracer-links` (a831cfb) pushed 2026-12-22, live once Nick merges it into the site's main (a push there deploys the site); step 3 done; step 4 done 2026-12-22 (letter-tracer's B2 and B6 moved into N5's checklist, B4 and B8 lapse; its GitHub side, see Done); done |
 | N23 | Animals as a set: outlines a young child can trace in a few strokes, drawn by hand in the 0-100 square | Nick 2026-12-21 | M | 2 | todo (after N22) |
 
 ## Decisions (Nick, 2026-12-16)
@@ -81,7 +82,9 @@ On each device:
 5. Change theme, mode, size and number, then reload. They come back as you left them.
 6. Pinch to zoom on the top bar: the page zooms (N20). Pinching on the drawing area should not zoom it.
 7. If you can, watch a child trace a few numbers. Note anything they get stuck on, and whether they count
-   the dots before tapping on.
+   the dots before tapping on. Then a few letters in each mode (letter-tracer's B6): if Lines H or Blocks
+   i, j or l frustrate, note it; the fix is tuning `DETECT_SHARE` or `STROKE_CSS`, then a rerun of
+   `node tools/balance.mjs --letters all`.
 8. Shapes (N9): tap the **12** button at the top. It turns into ○△ and shows a circle; tap it again and you
    are back on the same number. On a phone held upright the button, ◀, the shape and ▶ all fit on the top bar
    and are easy to hit with a finger.
@@ -98,7 +101,8 @@ On each device:
     123, ○△ and round again, each set where you left it.
 12. Trace a few capitals and small letters in Lines (try E, M, d, i, j, g, y), each from the pulsing dot:
     each earns a star. Then a few in Blocks. Small letters sit on the line: a is shorter than b, and g's
-    tail hangs below.
+    tail hangs below. Then do steps 4 and 5 on a capital and on a small letter too (letter-tracer's B2:
+    both cases, both modes, a resize, a reload).
 13. Word mode: on a letter set, tap the letter at the top, type your child's name in the box and tap
     **Trace it**. The name shows at the top with the current letter underlined, a star moves on to the next
     letter, and the last one says "You wrote ...!". ◀ ▶ move within the name. A long name (try 12 letters)
@@ -133,3 +137,8 @@ Report what failed and on which device; the row closes when every step passes.
   a lap may start anywhere going that way. After a star the ten frame counts corners (the star's points).
   Suite: 208 tests (35 new in `tests/shapes.spec.mjs`), script lines 100% covered. `tools/screens.mjs`
   traces each shape to a star by touch at phone and tablet size in both modes. The hands-on check is in N5.
+- **N22** (2026-12-21 to 2026-12-22, Nick's choice): letter-tracer and number-tracer are one app, Tracer, at
+  metacrystal.com/tracer.html; the old pages redirect with their set (steps 1-3: MERGE.md). Step 4: from
+  letter-tracer's `docs/BACKLOG.md`, B2 (phone and tablet check) went into N5's step 12 and B6 (watch a
+  child) into N5's step 7; B4 and B8 (its SFTP secrets) lapse with its deploy workflow. Its done rows stay
+  in that repo's history. GitHub: letter-tracer's deploy workflow and archive wait on Nick's OK.

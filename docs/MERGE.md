@@ -79,6 +79,13 @@ is read-only from here. Status: approved by Nick on 2026-12-21 with the choices 
 | 3 | Rename, redirect pages, deploy, site links (Nick's OK for each push, deploy and rename) | S |
 | 4 | Archive letter-tracer and move its open rows (Nick's OK) | S |
 
+## Step 4: what was done (2026-12-22)
+
+- letter-tracer's open rows (its `docs/BACKLOG.md`): B2 is in N5's step 12, B6 in N5's step 7; B4 and B8
+  lapse with its deploy workflow. CLAUDE.md now calls letter-tracer an archived, read-only source.
+- GitHub (each with Nick's OK): disable its deploy workflow first, so no push can overwrite the
+  letter-tracer.html redirect; then a "moved to Tracer" README note; then `gh repo archive`.
+
 ## Step 3: what was built (2026-12-22)
 
 - **The name.** The page title, meta description, top-bar title, README and CLAUDE.md say Tracer; the

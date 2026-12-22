@@ -58,7 +58,7 @@ The constants at the top of the script (the same values as letter-tracer):
 | `DETECT_SHARE` | 0.09 | ...and at most this share of the letter's size, so small letters stay strict |
 | `DETECT_MIN` | 12 | ...but never under this (CSS px) |
 
-"Letter" in the code and this table means the number on screen: the engine's names are kept from letter-tracer so changes can be carried between the two.
+"Letter" in the code and this table means the number on screen: the engine's names are kept from letter-tracer (archived since N22).
 
 ## Letter shapes and stroke order
 

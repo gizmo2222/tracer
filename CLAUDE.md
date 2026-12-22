@@ -2,17 +2,18 @@
 
 A tracing app for young children: capital and small letters (with word mode), the digits 0 to 9, and
 shapes (circle, square, triangle, star; N9), with a finger on a phone or tablet, or a mouse. It is Tracer,
-letter-tracer and number-tracer merged into one app (N22, `docs/MERGE.md`): steps 1-3 (the `SETS` registry
-and Settings; letter-tracer's letters, B11 note and word mode; the rename and redirects) are in; step 4
-archives letter-tracer.
+letter-tracer and number-tracer merged into one app (N22, done 2026-12-22, `docs/MERGE.md`): the `SETS`
+registry and Settings, letter-tracer's letters, B11 note and word mode, the rename and redirects; then
+letter-tracer was archived and its open rows moved into N5.
 One file, `index.html`: CSS, markup and one classic `<script>`. No build step, no dependencies, no server code.
 How it plays, the tuning constants and the source for each digit's strokes are in `README.md`.
 
-It began as a sibling of `F:\dev\letter-tracer`, on a copy of that app's engine (stroke detection, Lines and
-Blocks modes, scoring, themes, CSP); step 2 of N22 brought its letters and word mode back in.
-letter-tracer is read-only from here: never edit, commit in or deploy that repo. The engine's names are kept
-(`renderLetter`, `getLetter`, `letterTransform`, `.letter-pick-btn`): "letter" in the code means the number
-on screen, so a fix can be carried between the two by name. Live at metacrystal.com/tracer.html; the old
+It began on a copy of letter-tracer's engine (stroke detection, Lines and Blocks modes, scoring, themes,
+CSP); step 2 of N22 brought its letters and word mode back in. letter-tracer (`F:\dev\letter-tracer`,
+`gizmo2222/letter-tracer`) is archived: a read-only source for history, with its deploy workflow disabled.
+Never edit, commit in, push to or deploy that repo; its open work lives here now. The engine's names are kept
+(`renderLetter`, `getLetter`, `letterTransform`, `.letter-pick-btn`): "letter" in the code means the item
+on screen. Live at metacrystal.com/tracer.html; the old
 pages `number-tracer.html` and `letter-tracer.html` are the redirects in `redirects/` (to `?set=numbers` and
 `?set=upper`). The storage key stays `numbertracer:v1`.
 
