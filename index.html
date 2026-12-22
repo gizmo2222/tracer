@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UmLd1RKSaFIx2bRhcNv5rH15jYIBv3OBBWahZqkpOG4='; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vwT+xP6UBD13GSTa/NiWppFO9WLHwjDMURBuJUsN09c='; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
   <meta name="description" content="Trace the numbers 0 to 9 with a finger or a mouse. Every number is free, with no ads, nothing to buy and no account, and nothing you do is sent anywhere.">
   <title>Number Tracer</title>
   <style>
@@ -89,6 +89,14 @@
     }
 
     #topbar .btn { flex-shrink: 0; }
+    /* The set button: numbers or shapes (as letter-tracer's case button) */
+    #set-btn { min-width: 56px; padding: 7px 10px; font-size: 1.05rem; }
+    /* A shape drawn from its own path (top bar, picker, set button), in the text colour */
+    .shape-icon { display: block; width: 1em; height: 1em; overflow: visible; }
+    .shape-icon path { fill: none; stroke: currentColor; stroke-width: 11; stroke-linejoin: round; stroke-linecap: round; }
+    #letter-display .shape-icon { margin: 0 auto; }
+    #set-btn .shape-icon { display: inline-block; width: 0.9em; height: 0.9em; vertical-align: -0.1em; }
+    #set-btn .shape-icon + .shape-icon { margin-left: 3px; }
 
     #nav {
       display: flex;
@@ -270,6 +278,10 @@
       color: #fff;
     }
     .letter-pick-btn:active { transform: scale(0.9); }
+    /* Shapes: four bigger buttons in one row */
+    #letter-grid.shapes { grid-template-columns: repeat(4, 1fr); }
+    #letter-grid.shapes .letter-pick-btn { font-size: 1.9rem; padding: 8px 0; }
+    #letter-grid.shapes .shape-icon { margin: 0 auto; }
 
     /* ── Celebration overlay ── */
     #celebration-overlay {
@@ -469,6 +481,7 @@
 <div id="topbar">
   <div id="app-title">NUMBER TRACER</div>
   <button class="btn" id="theme-btn" style="padding:7px 10px" title="Color theme" aria-label="Color theme">🎨</button>
+  <button class="btn" id="set-btn" title="Numbers or shapes" aria-label="12 numbers: switch to shapes">12</button>
   <div id="nav">
     <button class="arrow-btn" id="prev-btn" aria-label="Previous number">◀</button>
     <div id="letter-display" title="Pick a number" role="button" tabindex="0" aria-label="Number 0: pick a number">0</div>
@@ -561,6 +574,28 @@ const PATHS_DG = {
 // The digits' common box in the 0-100 square [x0, y0, x1, y1] (the 0 is the widest, every digit spans
 // the height); letterTransform fits this box, not the whole square, to the canvas
 const DIGIT_BOX = [14, 5, 86, 95];
+
+// ─── Shape paths (the second set, same 0-100 square) ─────
+// The same rule as the numbers: each M is one stroke, in the order and direction it is drawn. Every
+// shape starts at the top and goes down the left side first (anticlockwise), as the 0 and an O do;
+// the reasons and sources are in README.md. All four are one closed stroke, so (as the 0) a lap
+// may start anywhere on it, going the same way round.
+const PATHS_SH = {
+  circle:   'M50,5 A45,45 0 0,0 5,50 A45,45 0 0,0 50,95 A45,45 0 0,0 95,50 A45,45 0 0,0 50,5',
+  square:   'M10,10 L10,90 L90,90 L90,10 L10,10',
+  triangle: 'M50,5 L5,92 L95,92 L50,5',
+  star:     'M50,7.5 L22.4,92.5 L94.7,40 L5.3,40 L77.6,92.5 L50,7.5',
+};
+// The shapes in picker order: the name read out, and what the ten frame counts after a star
+// (corners, or a star's points; a circle has none). The top bar and picker draw each from its path.
+const SHAPES = [
+  { name: 'circle',   label: 'Circle',   count: 0, unit: 'corner' },
+  { name: 'square',   label: 'Square',   count: 4, unit: 'corner' },
+  { name: 'triangle', label: 'Triangle', count: 3, unit: 'corner' },
+  { name: 'star',     label: 'Star',     count: 5, unit: 'point' },
+];
+// The shapes' common box (the circle and the star are the widest, the circle the tallest)
+const SHAPE_BOX = [5, 5, 95, 95];
 
 // ─── Themes ───────────────────────────────────────────────
 const THEMES = {
@@ -689,6 +724,8 @@ function closeOverlay(id) {
 
 // ─── State ───────────────────────────────────────────────
 let digitIndex    = 0;      // the number on screen, 0-9
+let isShapes      = false;  // the shapes set (SHAPES) instead of the numbers; the set button switches
+let shapeIndex    = 0;      // the shape on screen, an index into SHAPES
 let isLineMode    = true;   // true = single-stroke paths, false = block letters
 let totalStars    = 0;
 let celebrated    = false;
@@ -729,6 +766,8 @@ function loadPrefs() {
     if (Number.isInteger(p.size) && p.size >= 0 && p.size < SIZE_STEPS.length) sizeStepIndex = p.size;
     if (Number.isInteger(p.stars) && p.stars >= 0) totalStars = p.stars;
     if (Number.isInteger(p.digit) && p.digit >= 0 && p.digit < DIGITS.length) digitIndex = p.digit;
+    if (typeof p.shapes === 'boolean') isShapes = p.shapes;
+    if (Number.isInteger(p.shape) && p.shape >= 0 && p.shape < SHAPES.length) shapeIndex = p.shape;
   } catch { /* private mode or blocked storage: use defaults */ }
 }
 
@@ -737,6 +776,7 @@ function savePrefs() {
     localStorage.setItem(STORE_KEY, JSON.stringify({
       theme: activeThemeName, lineMode: isLineMode,
       size: sizeStepIndex, stars: totalStars, digit: digitIndex,
+      shapes: isShapes, shape: shapeIndex,
     }));
   } catch { /* not saved; the app still works */ }
 }
@@ -772,6 +812,7 @@ function init() {
   // Buttons are wired here, not with onclick attributes, so the page's CSP can forbid inline handlers
   const on = (id, fn) => document.getElementById(id).addEventListener('click', fn);
   on('theme-btn', openThemes);
+  on('set-btn', toggleSet);
   on('prev-btn', prevLetter);
   on('next-btn', nextLetter);
   on('letter-display', openGrid);
@@ -811,10 +852,23 @@ function debounce(fn, ms) {
 
 // Button labels, colours and enabled states that follow the current settings
 function syncControls() {
+  const noun = itemNoun();
+  const setBtn = document.getElementById('set-btn');
+  if (isShapes) setBtn.replaceChildren(shapeIcon('circle'), shapeIcon('triangle'));
+  else          setBtn.textContent = '12';
+  setBtn.setAttribute('aria-label', isShapes ? 'Shapes: switch to numbers' : '12 numbers: switch to shapes');
+  setBtn.style.color       = isShapes ? 'var(--purple)' : 'var(--orange)';
+  setBtn.style.borderColor = setBtn.style.color;
+  document.getElementById('prev-btn').setAttribute('aria-label', `Previous ${noun}`);
+  document.getElementById('next-btn').setAttribute('aria-label', `Next ${noun}`);
+  document.getElementById('size-down-btn').setAttribute('aria-label', `Smaller ${noun}`);
+  document.getElementById('size-up-btn').setAttribute('aria-label', `Bigger ${noun}`);
+  document.getElementById('progress-bg').setAttribute('aria-label', `How much of the ${noun} is done`);
+
   const modeBtn = document.getElementById('mode-btn');
   modeBtn.textContent       = isLineMode ? 'Lines' : 'Blocks';
   // The accessible name starts with the visible text (WCAG 2.5.3 Label in Name)
-  modeBtn.setAttribute('aria-label', isLineMode ? 'Lines: switch to block numbers' : 'Blocks: switch to line numbers');
+  modeBtn.setAttribute('aria-label', isLineMode ? `Lines: switch to block ${noun}s` : `Blocks: switch to line ${noun}s`);
   modeBtn.style.color       = isLineMode ? 'var(--blue)' : 'var(--green)';
   modeBtn.style.borderColor = modeBtn.style.color;
 
@@ -848,12 +902,36 @@ function resize() {
 }
 
 // ─── Current number ───────────────────────────────────────
+// The number on screen ('0'-'9'), or the shape's name ('circle')
 function getLetter() {
-  return DIGITS[digitIndex];
+  return isShapes ? SHAPES[shapeIndex].name : DIGITS[digitIndex];
+}
+
+// A small drawing of a shape from its own path, for the top bar, the picker and the set button
+function shapeIcon(name) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 100 100');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.classList.add('shape-icon');
+  const path = document.createElementNS(ns, 'path');
+  path.setAttribute('d', PATHS_SH[name]);
+  svg.appendChild(path);
+  return svg;
 }
 
 function getPathStr() {
-  return PATHS_DG[getLetter()];
+  return isShapes ? PATHS_SH[SHAPES[shapeIndex].name] : PATHS_DG[getLetter()];
+}
+
+// What the set calls one of its items, for labels: 'number' or 'shape'
+function itemNoun() {
+  return isShapes ? 'shape' : 'number';
+}
+
+// The set's common box in the 0-100 square, which letterTransform fits to the canvas
+function letterBox() {
+  return isShapes ? SHAPE_BOX : DIGIT_BOX;
 }
 
 // The on-letter hit radius in canvas px: DETECT_RADIUS on a big letter, shrinking with a small one
@@ -862,11 +940,12 @@ function hitRadius() {
   return Math.max(DETECT_MIN * dpr, Math.min(DETECT_RADIUS * dpr, DETECT_SHARE * size));
 }
 
-// Returns { ox, oy, scale } mapping 0-100 letter space → physical canvas pixels. The digits' box
-// fills SIZE_STEPS of the canvas on its tighter side, centred, so a number uses a narrow phone's width
+// Returns { ox, oy, scale } mapping 0-100 letter space → physical canvas pixels. The set's box (the
+// digits' or the shapes') fills SIZE_STEPS of the canvas on its tighter side, centred, so a number
+// uses a narrow phone's width
 function letterTransform() {
   const W = guideCanvas.width, H = guideCanvas.height;
-  const [x0, y0, x1, y1] = DIGIT_BOX;
+  const [x0, y0, x1, y1] = letterBox();
   const scale = SIZE_STEPS[sizeStepIndex] * Math.min(W / (x1 - x0), H / (y1 - y0));
   return { ox: W / 2 - (x0 + x1) / 2 * scale, oy: H / 2 - (y0 + y1) / 2 * scale, scale };
 }
@@ -910,11 +989,14 @@ function renderLetter(keepInk = false) {
   updateProgress(false);   // a rescale may finish the letter, but only fresh ink earns the star
 }
 
-// The number at the top
+// The number (or shape) at the top
 function updateLetterDisplay() {
   const display = document.getElementById('letter-display');
-  display.textContent = getLetter();
-  display.setAttribute('aria-label', `Number ${getLetter()}: pick a number`);
+  if (isShapes) display.replaceChildren(shapeIcon(getLetter()));
+  else          display.textContent = getLetter();
+  display.setAttribute('aria-label', isShapes ? `${SHAPES[shapeIndex].label}: pick a shape`
+                                              : `Number ${getLetter()}: pick a number`);
+  display.title = `Pick a ${itemNoun()}`;
 }
 
 function resetCoverage() {
@@ -1363,7 +1445,8 @@ function celebrate() {
   syncControls();
   spawnConfetti();
   showMessage(pickRandom(CELEB_MESSAGES), false);
-  showCount(digitIndex);
+  if (isShapes) showCount(SHAPES[shapeIndex].count, SHAPES[shapeIndex].unit);
+  else          showCount(digitIndex);
   messageTimer = setTimeout(fadeMessage, 1800);   // the ten frame stays until dismissCount
 }
 
@@ -1379,8 +1462,9 @@ function dismissCount() {
   hideMessage();
 }
 
-// Counting: a ten frame (two rows of five) with n dots, filled left to right, top row first
-function showCount(n) {
+// Counting: a ten frame (two rows of five) with n dots, filled left to right, top row first.
+// unit names what the dots count: dots for a number, a shape's corners or points
+function showCount(n, unit = 'dot') {
   const frame = document.getElementById('count-frame');
   frame.innerHTML = '';
   for (let i = 0; i < 10; i++) {
@@ -1389,7 +1473,7 @@ function showCount(n) {
     frame.appendChild(cell);
   }
   frame.setAttribute('role', 'img');
-  frame.setAttribute('aria-label', n === 0 ? 'No dots: zero' : `${n} dot${n === 1 ? '' : 's'}`);
+  frame.setAttribute('aria-label', n === 0 ? `No ${unit}s: zero` : `${n} ${unit}${n === 1 ? '' : 's'}`);
   frame.hidden = false;
 }
 
@@ -1466,13 +1550,23 @@ function toggleMode() {
 
 function clearDrawing() { renderLetter(); }
 
+// Numbers, then shapes, then numbers again; each set keeps its own place
+function toggleSet() {
+  isShapes = !isShapes;
+  syncControls();
+  savePrefs();
+  renderLetter();
+}
+
 function prevLetter() {
-  digitIndex = (digitIndex - 1 + DIGITS.length) % DIGITS.length;
+  if (isShapes) shapeIndex = (shapeIndex - 1 + SHAPES.length) % SHAPES.length;
+  else digitIndex = (digitIndex - 1 + DIGITS.length) % DIGITS.length;
   savePrefs();
   renderLetter();
 }
 function nextLetter() {
-  digitIndex = (digitIndex + 1) % DIGITS.length;
+  if (isShapes) shapeIndex = (shapeIndex + 1) % SHAPES.length;
+  else digitIndex = (digitIndex + 1) % DIGITS.length;
   savePrefs();
   renderLetter();
 }
@@ -1485,7 +1579,8 @@ function adjustSize(delta) {
 }
 
 function pickLetter(idx) {
-  digitIndex = idx;
+  if (isShapes) shapeIndex = idx;
+  else digitIndex = idx;
   savePrefs();
   closeGrid();
   renderLetter();
@@ -1503,10 +1598,18 @@ function buildLetterGrid() {
   });
 }
 
+// The picker shows the current set: the ten numbers, or the shapes on the first four buttons
 function openGrid() {
+  const cur = isShapes ? shapeIndex : digitIndex;
+  document.getElementById('grid-title').textContent = isShapes ? 'PICK A SHAPE' : 'PICK A NUMBER';
+  document.getElementById('letter-grid').classList.toggle('shapes', isShapes);
   document.querySelectorAll('.letter-pick-btn').forEach((btn, i) => {
-    btn.classList.toggle('active', i === digitIndex);
-    btn.setAttribute('aria-pressed', String(i === digitIndex));
+    const shape = isShapes ? SHAPES[i] : null;
+    btn.hidden = isShapes && !shape;
+    if (shape) { btn.replaceChildren(shapeIcon(shape.name)); btn.setAttribute('aria-label', shape.label); }
+    else       { btn.textContent = DIGITS[i]; btn.removeAttribute('aria-label'); }
+    btn.classList.toggle('active', i === cur);
+    btn.setAttribute('aria-pressed', String(i === cur));
   });
   openOverlay('grid-overlay', '.letter-pick-btn.active');
 }
