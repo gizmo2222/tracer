@@ -151,4 +151,5 @@ Report what failed and on which device; the row closes when every step passes.
 - **N23** (2026-12-23, 4f6c787): a fifth set, Animals: fish, cat, dog, pig, rabbit, duck, owl and turtle (`PATHS_AN`,
   two to four strokes each, README "Animals and strokes"), on the same engine, with no ten frame. Its tile
   makes five in Settings (they still fit a 320 px phone). `tests/animals.spec.mjs` traces each to a star in
-  both modes, and each was looked at in the running app in both.
+  both modes, and each was looked at in the running app in both. Merged, pushed and deployed on 2026-12-23
+  with Nick's OK (3c703d3; `tools/deploy.ps1` checked all three live pages).
