@@ -47,22 +47,23 @@ test('P2-1: rescaling kept ink never awards a star by itself', async ({ page }) 
   expect(s.totalStars).toBe(0);
 });
 
-test('P2-2: a resize mid-stroke moves the pen to where the ink now is', async ({ page }) => {
+test('P2-2 / N26: a resize mid-stroke ends the stroke unjudged and keeps its ink', async ({ page }) => {
+  // Superseded by N26: moves between the resize and the debounced redraw landed in the wrong place
+  // and could give "try again", so the stroke now ends at the first resize event
   await loadApp(page);
   const [s0] = await strokePoints(page);
   const pts = densify(s0).slice(0, 15);
   await page.mouse.move(...pts[0]);
   await page.mouse.down();
   for (const p of pts.slice(1)) await page.mouse.move(...p);
+  const before = await page.evaluate(() => inkLog[0].length);
   await page.setViewportSize({ width: 760, height: 900 });
+  await page.evaluate(() => new Promise(r => requestAnimationFrame(r)));   // the resize event has fired
+  for (let i = 0; i < 10; i++) await page.mouse.move(200 + i * 30, 700);   // inside the 120 ms debounce
   await page.waitForTimeout(400);
-  const d = await page.evaluate(() => {
-    const log = inkLog[inkLog.length - 1];
-    const p = fromLetterSpace(log[log.length - 1]);
-    return Math.hypot(p.x - lastX, p.y - lastY);
-  });
   await page.mouse.up();
-  expect(d).toBeLessThan(1);
+  const s = await page.evaluate(() => ({ isDrawing, strokes: inkLog.length, pts: inkLog[0].length, retry: !!retryTimer }));
+  expect(s).toEqual({ isDrawing: false, strokes: 1, pts: before, retry: false });
 });
 
 test('P2-3: a device pixel ratio change re-sizes the canvas backing store', async ({ page }) => {
@@ -139,7 +140,7 @@ test('P2-7: the Blocks start dot sits on the number', async ({ page }) => {
       const dot = document.querySelector('#start-hint .start-pulse').getBoundingClientRect();
       const px = Math.round((dot.left + dot.width / 2 - r.left) * dpr);
       const py = Math.round((dot.top + dot.height / 2 - r.top) * dpr);
-      if (pixelData.data[(py * mapWidth + px) * 4 + 3] <= 60) out.push(getLetter());
+      if (!solidAt(px, py)) out.push(getLetter());
     }
     return out;
   });

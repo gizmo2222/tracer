@@ -25,8 +25,8 @@ test.describe('with a fake clock', () => {
     const text = await message(page).textContent();
     expect(await page.evaluate(() => CELEB_MESSAGES)).toContain(text);
     await expect(page.locator('.confetti-piece')).toHaveCount(55);
-    await expect(page.locator('#stars-display')).toHaveText('⭐');
-    await expect(page.locator('#stars-display')).toHaveAttribute('aria-label', '1 star');
+    await expect(page.locator('#stars-display [aria-hidden="true"]')).toHaveText('⭐');
+    await expect(page.locator('#stars-display .sr-only')).toHaveText('1 star');
 
     await page.clock.runFor(1700);
     await expect(message(page)).not.toHaveClass(/faded/);
@@ -336,7 +336,7 @@ test('the tuning constants match the table in README.md', async ({ page }) => {
     [...readme.matchAll(/^\| `([A-Z_]+)` \| ([\d.]+) \|/gm)].map(m => [m[1], Number(m[2])]));
   expect(Object.keys(documented).sort()).toEqual(
     ['ACCURACY_MIN', 'BLOCK_REACH', 'BLOCK_WIDTH', 'BUCKETS_PER_LETTER', 'COVER_THRESHOLD', 'DETECT_MIN', 'DETECT_RADIUS', 'DETECT_SHARE',
-     'ORDER_SLACK', 'STROKE_DONE']);
+     'HANDOVER_MOVE', 'OFF_INK_WIDTH', 'ORDER_SLACK', 'PALM_RADIUS', 'STROKE_DONE', 'WORD_MIN_PX']);
   await loadApp(page);
   const names = Object.keys(documented);
   const actual = await page.evaluate(n => Object.fromEntries(n.map(k => [k, eval(k)])), names);

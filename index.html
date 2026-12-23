@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SnjJR0/dQcKAYMlklTfyY4UpRh0bYyQuMkY2MT+3CVU='; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qBDwgmEe7fd5pau04bMypIzUpyuKBtDRPs/BDz9LQHo='; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
   <meta name="description" content="Trace capital and small letters, the numbers 0 to 9, shapes and animals with a finger or a mouse. All of it is free, with no ads, nothing to buy and no account, and nothing you do is sent anywhere.">
   <title>Tracer</title>
   <style>
@@ -20,7 +20,8 @@
       --blue:    #40c4ff;
       --text:    #ffffff;
       --dot:     #ff2d78;   /* start dot, and the label on it */
-      --dot-text: #ffffff;
+      --dot-text: #0d0d1f;
+      --on-accent: #0d0d1f;   /* text on an --accent fill (the picker's current item) */
       --cell:    #7a7a99;   /* empty ten-frame cell borders, on --panel */
       --heading: #ffd600;   /* overlay headings, on the dark backdrop */
     }
@@ -28,6 +29,7 @@
     html, body {
       height: 100%;
       overflow: hidden;
+      overscroll-behavior: none;
       background: var(--bg);
       color: var(--text);
       font-family: 'Arial Black', 'Helvetica Neue', Arial, sans-serif;
@@ -39,7 +41,7 @@
       display: flex;
       flex-direction: column;
       height: 100dvh;
-      touch-action: none;
+      touch-action: manipulation;   /* pinch zoom and overlay scrolling; #canvas-wrap keeps none (N29) */
     }
 
     /* ── Top bar ── */
@@ -101,7 +103,7 @@
     #nav {
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 8px;
       min-width: 0;
     }
     .arrow-btn {
@@ -240,10 +242,13 @@
       #app-title { display: none; }
       #nav { margin-left: auto; }
     }
-    /* A 320 px phone: tighter gaps, so a 12-letter word still fits between the arrows */
-    @media (max-width: 360px) {
-      #topbar { gap: 4px; }
-      #nav { gap: 2px; }
+    /* Landscape phone: both bars on one row each and thinner, so the canvas keeps its height (N33) */
+    @media (orientation: landscape) and (max-height: 500px) {
+      #topbar { padding: 3px 10px; }
+      #bottombar { flex-wrap: nowrap; padding: 3px 12px; }
+      #stars-display, #progress-wrap { order: 0; }
+      #progress-wrap { flex: 1 1 60px; min-width: 40px; }
+      #clear-btn { margin-left: 0; }
     }
 
     #progress-bar {
@@ -264,9 +269,13 @@
       z-index: 50;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
+      justify-content: safe center;   /* top-aligned when taller than the screen, so it can scroll (N24) */
       gap: 16px;
       padding: 20px;
+      overflow-y: auto;
+    }
+    @media (max-height: 480px) {
+      #grid-overlay { gap: 8px; padding: 10px; }
     }
     #grid-overlay.open { display: flex; }
 
@@ -311,7 +320,7 @@
     .letter-pick-btn.active {
       background: var(--accent);
       border-color: var(--accent);
-      color: #fff;
+      color: var(--on-accent);
     }
     .letter-pick-btn:active { transform: scale(0.9); }
     /* A set drawn as icons (the shapes): four bigger buttons a row */
@@ -320,6 +329,11 @@
     #letter-grid.icons .shape-icon { margin: 0 auto; }
     /* A set of more than ten (the letters): seven a row */
     #letter-grid.many { grid-template-columns: repeat(7, 1fr); }
+    /* A 320 px phone: six a row, still 44 px wide (N34) */
+    @media (max-width: 360px) {
+      #grid-overlay { padding: 12px; }
+      #letter-grid.many { grid-template-columns: repeat(6, 1fr); gap: 5px; }
+    }
 
     /* Trace a name or word (the letter sets): a parent types it once */
     #word-row {
@@ -595,6 +609,16 @@
       color: #fff;
     }
 
+    /* Read by screen readers, not shown */
+    .sr-only {
+      position: absolute;
+      width: 1px; height: 1px;
+      margin: -1px; padding: 0; border: 0;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+
     /* Calmer for children (and adults) who turn motion down */
     @media (prefers-reduced-motion: reduce) {
       .start-pulse { animation: none; }
@@ -628,7 +652,7 @@
 <div id="canvas-wrap">
   <canvas id="guide-canvas"></canvas>
   <canvas id="draw-canvas"></canvas>
-  <div id="start-hint"></div>
+  <div id="start-hint" aria-hidden="true"></div>
 </div>
 
 <!-- Bottom bar -->
@@ -689,6 +713,10 @@ const ACCURACY_MIN    = 0.70;    // share of the ink that must land on the lette
                                  // Blocks letter fills up to 60% of its box, so scribbling there must fall short)
 const ORDER_SLACK     = 3;       // Lines mode: points ahead of the finger that still count (absorbs jitter)
 const STROKE_CSS      = 15;      // drawing stroke width (CSS px)
+const WORD_MIN_PX     = 18;      // word mode: the smallest the word at the top is drawn (CSS px) (N36)
+const OFF_INK_WIDTH   = 0.45;    // ink off the letter is this share of the full width (N27)
+const HANDOVER_MOVE   = 12;      // a stroke that has moved less (CSS px) when a second touch lands hands over to it (N25)
+const PALM_RADIUS     = 30;      // a contact wider than this (CSS px, where the device reports it) is a palm (N25)
 const BLOCK_WIDTH     = 16;      // Blocks mode: the solid number's thickness in the 0-100 square; the brush
                                  // there is as wide, so one pass along the number colours it in
 const BLOCK_REACH     = 0.6;     // Blocks mode: how far the brush counts, as a share of that thickness
@@ -896,7 +924,8 @@ const THEMES = {
     css: { '--bg': '#0d0d1f', '--panel': '#1a1a35', '--accent': '#ff2d78',
            '--gold': '#ffd600', '--green': '#00e676', '--orange': '#ff9100',
            '--purple': '#bb86fc', '--blue': '#40c4ff', '--text': '#ffffff',
-           '--dot': '#ff2d78', '--dot-text': '#ffffff', '--cell': '#7a7a99', '--heading': '#ffd600' },
+           '--dot': '#ff2d78', '--dot-text': '#0d0d1f', '--cell': '#7a7a99', '--heading': '#ffd600',
+           '--on-accent': '#0d0d1f' },
     guide: 'rgba(255,214,0,0.85)',
     fill:  'rgba(255,255,255,0.09)',
     on:    '#00e676',
@@ -906,8 +935,9 @@ const THEMES = {
     css: { '--bg': '#f0e8d0', '--panel': '#e8d9b0', '--accent': '#a3360a',
            '--gold': '#9a1515', '--green': '#1b5e20', '--orange': '#a33000',
            '--purple': '#5b1585', '--blue': '#0d4f9e', '--text': '#2c1a00',
-           '--dot': '#a3360a', '--dot-text': '#ffffff', '--cell': '#7a5c2e', '--heading': '#f5c26b' },
-    guide: 'rgba(33,150,243,0.9)',
+           '--dot': '#a3360a', '--dot-text': '#ffffff', '--cell': '#7a5c2e', '--heading': '#f5c26b',
+           '--on-accent': '#ffffff' },
+    guide: 'rgba(21,101,192,0.9)',
     fill:  'rgba(0,0,0,0.07)',
     on:    '#2e7d32',
     off:   '#c62828',
@@ -916,7 +946,8 @@ const THEMES = {
     css: { '--bg': '#2e4034', '--panel': '#1e2d24', '--accent': '#7ec897',
            '--gold': '#ffe066', '--green': '#a5d6a7', '--orange': '#ff7eb3',
            '--purple': '#ce93d8', '--blue': '#40c4ff', '--text': '#f0fff4',
-           '--dot': '#c2185b', '--dot-text': '#ffffff', '--cell': '#8fae99', '--heading': '#ffe066' },
+           '--dot': '#c2185b', '--dot-text': '#ffffff', '--cell': '#8fae99', '--heading': '#ffe066',
+           '--on-accent': '#1e2d24' },
     guide: 'rgba(255,255,245,0.88)',
     fill:  'rgba(255,255,245,0.08)',
     on:    '#ffe066',
@@ -926,7 +957,8 @@ const THEMES = {
     css: { '--bg': '#1a0a2e', '--panel': '#2d1060', '--accent': '#ff5fa0',
            '--gold': '#ffee00', '--green': '#00e5ff', '--orange': '#ff9100',
            '--purple': '#ea80fc', '--blue': '#40c4ff', '--text': '#ffffff',
-           '--dot': '#ffee00', '--dot-text': '#1a0a2e', '--cell': '#a37ad6', '--heading': '#ffee00' },
+           '--dot': '#ffee00', '--dot-text': '#1a0a2e', '--cell': '#a37ad6', '--heading': '#ffee00',
+           '--on-accent': '#1a0a2e' },
     guide: 'rgba(255,120,220,0.9)',
     fill:  'rgba(255,120,220,0.09)',
     on:    '#00e5ff',
@@ -1077,7 +1109,9 @@ let pixelData      = null;
 let blockGeom      = null;
 let letterBuckets  = new Set();
 let coveredBuckets = new Set();
-let mapWidth = 0, mapHeight = 0;
+let mapWidth = 0, mapHeight = 0;   // the canvas, in px
+let mapX = 0, mapY = 0, mapW = 0, mapH = 0;   // the part of it the map holds (the number's square)
+let blockCanvas = null;   // the map's offscreen canvas, kept from render to render
 
 // The child's ink, kept in letter space (0–100) so it survives resizes,
 // rotation, size and theme changes. One array of points per finger stroke.
@@ -1207,6 +1241,9 @@ function init() {
   syncControls();
   document.getElementById('shapes-note').hidden = shapesSeen >= SHAPES_VERSION;
   resize();
+  // A rotation mid-stroke: the canvas has moved under the finger, so end the stroke at once,
+  // unjudged, keeping its ink; the redraw itself waits for the resizing to settle (N26)
+  window.addEventListener('resize', () => { if (isDrawing) isDrawing = false; });
   window.addEventListener('resize', debounce(resize, 120));
   watchPixelRatio();
 
@@ -1303,9 +1340,14 @@ function syncControls() {
   document.querySelector('.size-btn:last-child').disabled  = sizeStepIndex === SIZE_STEPS.length - 1;
 
   const shown = totalStars ? ((totalStars - 1) % 5) + 1 : 0;
-  const stars = document.getElementById('stars-display');
-  stars.textContent = '⭐'.repeat(shown);
-  stars.setAttribute('aria-label', `${totalStars} star${totalStars === 1 ? '' : 's'}`);
+  // A live region reads its text, not its label: the stars are hidden from screen readers and the
+  // count is said in words (N38)
+  const shownStars = document.createElement('span'), spoken = document.createElement('span');
+  shownStars.setAttribute('aria-hidden', 'true');
+  shownStars.textContent = '⭐'.repeat(shown);
+  spoken.className = 'sr-only';
+  spoken.textContent = `${totalStars} star${totalStars === 1 ? '' : 's'}`;
+  document.getElementById('stars-display').replaceChildren(shownStars, spoken);
 }
 
 // ─── Resize ───────────────────────────────────────────────
@@ -1321,11 +1363,6 @@ function resize() {
     c.height = Math.round(h * dpr);
   }
   renderLetter(true);   // keep what the child has drawn (e.g. on rotation)
-  if (isDrawing && inkLog.length) {
-    // Mid-stroke: carry on from where the ink is now, not where it was
-    const log = inkLog[inkLog.length - 1];
-    ({ x: lastX, y: lastY } = fromLetterSpace(log[log.length - 1]));
-  }
 }
 
 // ─── Current number ───────────────────────────────────────
@@ -1437,17 +1474,30 @@ function updateLetterDisplay() {
     display.setAttribute('aria-label', `${set.itemLabel(itemIndex())}: pick ${aNoun()}`);
     return;
   }
-  display.replaceChildren(...[...word].map((ch, i) => {
-    const span = document.createElement('span');
-    span.textContent = ch;
-    if (i === wordPos) span.className = 'cur';
-    return span;
-  }));
   display.setAttribute('aria-label',
     `Word ${word}, letter ${wordPos + 1} of ${word.length}: ${getLetter()}. Pick a letter`);
-  // Shrink the word until it fits the room the bar leaves it (12 wide letters on a 320 px phone need 7 px)
-  for (let px = 27; display.scrollWidth > display.clientWidth && px >= 7; px--)
+  // Shrink the word until it fits the room the bar leaves it, but not under WORD_MIN_PX; past that,
+  // show only the letters round the current one, with … where the word goes on (N36)
+  showWordPart(0, word.length);
+  for (let px = 27; display.scrollWidth > display.clientWidth && px >= WORD_MIN_PX; px--)
     display.style.fontSize = px + 'px';
+  for (let k = word.length - 1; k >= 1 && display.scrollWidth > display.clientWidth; k--) {
+    const from = Math.max(0, Math.min(wordPos - Math.floor((k - 1) / 2), word.length - k));
+    showWordPart(from, k);
+  }
+}
+
+// Word mode: shows k letters of the word from `from`, the current one marked
+function showWordPart(from, k) {
+  const spans = [...word].slice(from, from + k).map((ch, i) => {
+    const span = document.createElement('span');
+    span.textContent = ch;
+    if (from + i === wordPos) span.className = 'cur';
+    return span;
+  });
+  if (from > 0) spans.unshift('…');
+  if (from + k < word.length) spans.push('…');
+  document.getElementById('letter-display').replaceChildren(...spans);
 }
 
 function resetCoverage() {
@@ -1474,18 +1524,18 @@ function drawGuide() {
 }
 
 // ─── Lines mode: strokes ──────────────────────────────────
-function buildStrokes() {
-  const { ox, oy, scale } = letterTransform();
-  // Each "M" starts a new stroke; the path data lists them in writing order
-  const parts = getPathStr().split(/(?=M)/).map(s => s.trim()).filter(Boolean);
+// Each stroke's sample points in the 0-100 square, by its path data: sampled once, then only
+// scaled on every render (N30)
+const strokeSamples = new Map();
 
+function sampleStrokes(parts) {
   // Use a hidden SVG element to sample points along each stroke
   const ns  = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(ns, 'svg');
   svg.style.cssText = 'position:fixed;top:-9999px;left:-9999px;width:1px;height:1px;overflow:visible';
   document.body.appendChild(svg);
-
-  strokes = parts.map(d => {
+  for (const d of parts) {
+    if (strokeSamples.has(d)) continue;
     const el = document.createElementNS(ns, 'path');
     el.setAttribute('d', d);
     svg.appendChild(el);
@@ -1495,14 +1545,28 @@ function buildStrokes() {
     const pts = [];
     for (let i = 0; i <= n; i++) {
       const pt = el.getPointAtLength(len * i / n);
-      pts.push([ox + pt.x * scale, oy + pt.y * scale]);
+      pts.push([pt.x, pt.y]);
     }
+    strokeSamples.set(d, pts);
+  }
+  document.body.removeChild(svg);
+}
+
+function buildStrokes() {
+  const { ox, oy, scale } = letterTransform();
+  // Each "M" starts a new stroke; the path data lists them in writing order
+  const split = d => d.split(/(?=M)/).map(s => s.trim()).filter(Boolean);
+  const parts = split(getPathStr());
+  // A set's first render samples all its items at once: one hidden SVG, one layout
+  if (parts.some(d => !strokeSamples.has(d))) sampleStrokes(Object.values(curSet().paths).flatMap(split));
+
+  strokes = parts.map(d => {
+    const pts = strokeSamples.get(d).map(([x, y]) => [ox + x * scale, oy + y * scale]);
+    const n = pts.length - 1;
     // A closed loop (the 0, the 8) ends where it starts; base keeps the path's own order
     const closed = Math.hypot(pts[0][0] - pts[n][0], pts[0][1] - pts[n][1]) < 1;
     return { d, pts, base: pts, closed, frontier: -1 };
   });
-
-  document.body.removeChild(svg);
 }
 
 function drawLineGuide() {
@@ -1579,20 +1643,32 @@ function buildPixelMap() {
   path.addPath(new Path2D(getPathStr()), new DOMMatrix([scale, 0, 0, scale, ox, oy]));
   blockGeom = { path, size, width, box: [ox, oy, ox + size, oy + size] };   // box: the 0-100 square, canvas px
 
-  const off = document.createElement('canvas');
-  off.width = W; off.height = H;
-  const ctx = off.getContext('2d', { willReadFrequently: true });
+  // The map covers only the number's square (plus half the stroke), not the whole canvas, on one
+  // canvas kept from render to render: a full-size canvas and ImageData each time ran to tens of MB
+  // on a big tablet (N31)
+  const pad = width / 2 + 2;
+  mapX = Math.max(0, Math.floor(ox - pad)); mapY = Math.max(0, Math.floor(oy - pad));
+  mapW = Math.max(1, Math.min(W, Math.ceil(ox + size + pad)) - mapX);
+  mapH = Math.max(1, Math.min(H, Math.ceil(oy + size + pad)) - mapY);
+  if (!blockCanvas) blockCanvas = document.createElement('canvas');
+  if (blockCanvas.width !== mapW || blockCanvas.height !== mapH) {
+    blockCanvas.width = mapW; blockCanvas.height = mapH;   // which also clears it
+  }
+  const ctx = blockCanvas.getContext('2d', { willReadFrequently: true });
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, mapW, mapH);
+  ctx.translate(-mapX, -mapY);
   strokeBlock(ctx, '#ffffff', width);
 
-  pixelData = ctx.getImageData(0, 0, W, H);
+  pixelData = ctx.getImageData(0, 0, mapW, mapH);
   mapWidth = W; mapHeight = H;
   cellPx   = Math.max(1, size / BUCKETS_PER_LETTER);
   gridCols = Math.ceil(W / cellPx); gridRows = Math.ceil(H / cellPx);
   letterBuckets.clear();
 
   const step = Math.max(1, Math.round(dpr * 1.5));
-  for (let py = 0; py < H; py += step)
-    for (let px = 0; px < W; px += step)
+  for (let py = mapY; py < mapY + mapH; py += step)
+    for (let px = mapX; px < mapX + mapW; px += step)
       if (solidAt(px, py)) letterBuckets.add(toBucket(px, py));
 }
 
@@ -1614,7 +1690,9 @@ function strokeBlock(ctx, color, width) {
 
 // Whether the solid letter covers this canvas pixel (the map's alpha channel)
 function solidAt(x, y) {
-  return pixelData.data[(y * mapWidth + x) * 4 + 3] > 60;
+  x -= mapX; y -= mapY;
+  if (x < 0 || y < 0 || x >= mapW || y >= mapH) return false;
+  return pixelData.data[(y * mapW + x) * 4 + 3] > 60;
 }
 
 function drawBlockGuide() {
@@ -1772,8 +1850,22 @@ function canvasPos(p) {
   return { x: p.clientX - r.left, y: p.clientY - r.top };
 }
 
-// The finger that is drawing; other fingers and a resting palm are ignored
+// The finger that is drawing; other fingers and a resting palm are ignored. A palm that lands
+// first and a finger that lands next are told apart by which one moves (N25): while the stroke
+// has moved under HANDOVER_MOVE, a new touch takes it over and the old one waits as the spare;
+// if the spare moves that far first, it takes the stroke back.
 let touchId = null;
+let spare = null;          // the touch that handed over: { id, pts, travel, x, y }, its stroke as it was
+let strokeTravel = 0;      // CSS px the current stroke has moved
+
+const isPalm = t => Math.max(t.radiusX || 0, t.radiusY || 0) > PALM_RADIUS;
+
+// Drops the current stroke's ink (a palm's dot) and redraws without it
+function dropStroke() {
+  isDrawing = false;
+  inkLog.pop();
+  renderLetter(true);
+}
 
 function findTouch(list) {
   for (const t of list) if (t.identifier === touchId) return t;
@@ -1784,12 +1876,14 @@ function startDraw(pos) {
   if (retryTimer) return;   // wait for the "try again" reset
   dismissCount();
   isDrawing = true;
+  strokeTravel = 0;
   lastX = pos.x; lastY = pos.y;
   inkLog.push([toLetterSpace(pos)]);
   paintSegment(pos.x, pos.y, pos.x, pos.y);
 }
 
 function contDraw(pos) {
+  strokeTravel += Math.hypot(pos.x - lastX, pos.y - lastY);
   inkLog[inkLog.length - 1].push(toLetterSpace(pos));
   paintSegment(lastX, lastY, pos.x, pos.y);
   lastX = pos.x; lastY = pos.y;
@@ -1810,7 +1904,9 @@ function paintSegment(x1, y1, x2, y2) {
   if (onLetter) inkOn += segLen; else inkOff += segLen;
 
   const color = onLetter ? themeColors.on : themeColors.off;
-  const lw    = isLineMode ? STROKE_CSS * dpr : blockWidth();   // Blocks: a brush as wide as the number
+  const full  = isLineMode ? STROKE_CSS * dpr : blockWidth();   // Blocks: a brush as wide as the number
+  // Off the letter the ink is also thinner, a cue that is not colour alone (N27)
+  const lw    = onLetter ? full : full * OFF_INK_WIDTH;
 
   drawCtx.save();
   drawCtx.strokeStyle = color;
@@ -1818,8 +1914,10 @@ function paintSegment(x1, y1, x2, y2) {
   drawCtx.lineWidth   = lw;
   drawCtx.lineCap     = 'round';
   drawCtx.lineJoin    = 'round';
-  drawCtx.shadowColor = color;
-  drawCtx.shadowBlur  = 5 * dpr;
+  if (isLineMode) {   // the glow; the wide Blocks brush goes without, as blurring it costs frames (N32)
+    drawCtx.shadowColor = color;
+    drawCtx.shadowBlur  = 5 * dpr;
+  }
 
   if (x1 === x2 && y1 === y2) {
     drawCtx.beginPath();
@@ -1839,30 +1937,60 @@ function paintSegment(x1, y1, x2, y2) {
 // Touch handlers
 function onTouchStart(e) {
   e.preventDefault();
-  if (touchId !== null) return;
-  const t = e.changedTouches[0];
+  const t = [...e.changedTouches].find(c => !isPalm(c));
+  if (!t) return;
+  if (touchId !== null) {
+    if (!isDrawing || strokeTravel >= HANDOVER_MOVE) return;   // a palm landing after the finger
+    spare = { id: touchId, pts: inkLog[inkLog.length - 1], travel: strokeTravel, x: lastX, y: lastY };
+    dropStroke();
+  }
   touchId = t.identifier;
   startDraw(canvasPos(t));
-  if (!isDrawing) touchId = null;
+  if (!isDrawing) { touchId = null; spare = null; }
 }
 function onTouchMove(e) {
   e.preventDefault();
+  if (spare && isDrawing && strokeTravel < HANDOVER_MOVE) {
+    const s = [...e.changedTouches].find(c => c.identifier === spare.id);
+    const pos = s && canvasPos(s);
+    if (pos && Math.hypot(pos.x - spare.x, pos.y - spare.y) >= HANDOVER_MOVE) {
+      // The touch that handed over is the one moving: it was the finger, so its stroke comes back
+      // in place of the new touch's and carries on
+      const back = spare;
+      spare = null;
+      inkLog[inkLog.length - 1] = back.pts;
+      renderLetter(true);
+      touchId = back.id;
+      isDrawing = true;
+      strokeTravel = back.travel;
+      lastX = back.x; lastY = back.y;
+      contDraw(pos);
+      return;
+    }
+  }
   const t = findTouch(e.changedTouches);
   if (isDrawing && t) contDraw(canvasPos(t));
+  if (strokeTravel >= HANDOVER_MOVE) spare = null;
 }
 function onTouchEnd(e) {
   e.preventDefault();
+  if (spare && [...e.changedTouches].some(c => c.identifier === spare.id)) spare = null;
   if (!findTouch(e.changedTouches)) return;
   touchId = null;
+  spare = null;
   endDraw();
 }
 
 // ─── Progress & celebration ───────────────────────────────
+let shownPct = null;   // the progress bar's width now, in %
 function updateProgress(mayCelebrate = true) {
   const frac = isLineMode ? getCoverage() : getCoverage() / COVER_THRESHOLD;
   const pct = Math.min(frac * 100, 100);
-  document.getElementById('progress-bar').style.width = pct + '%';
-  document.getElementById('progress-bg').setAttribute('aria-valuenow', String(Math.round(pct)));
+  if (pct !== shownPct) {   // most segments change nothing: skip the style and attribute writes (N32)
+    shownPct = pct;
+    document.getElementById('progress-bar').style.width = pct + '%';
+    document.getElementById('progress-bg').setAttribute('aria-valuenow', String(Math.round(pct)));
+  }
   if (!mayCelebrate || replaying || celebrated || retryTimer || isDrawing) return;
   if (isComplete() && accuracy() >= ACCURACY_MIN) celebrate();
 }

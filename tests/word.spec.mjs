@@ -127,15 +127,18 @@ test('a reload keeps the word, the place in it and word mode', async ({ page }) 
   await expect(page.locator('#letter-display .cur')).toHaveText('a');
 });
 
-test('on a 320 px phone a 12-letter word shrinks until it fits the bar', async ({ page }) => {
+test('on a 320 px phone a 12-letter word shrinks to WORD_MIN_PX, then shows the letters round the current one (N36)', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
-  await loadApp(page, { word: 'Christabella', wordOn: true });
+  await loadApp(page, { word: 'Christabella', wordPos: 6, wordOn: true });
   const fit = await page.evaluate(() => {
     const d = document.getElementById('letter-display');
-    return { fits: d.scrollWidth <= d.clientWidth, px: parseFloat(d.style.fontSize) };
+    return { fits: d.scrollWidth <= d.clientWidth, px: parseFloat(d.style.fontSize), min: WORD_MIN_PX, text: d.textContent };
   });
   expect(fit.fits).toBe(true);
-  expect(fit.px).toBeLessThan(27);
+  expect(fit.px).toBe(fit.min);
+  expect(fit.text).toMatch(/^….*b.*…$/);   // a window of the word, cut at both ends
+  await expect(page.locator('#letter-display .cur')).toHaveText('a');
+  await expect(page.locator('#letter-display')).toHaveAttribute('aria-label', /Word Christabella, letter 7 of 12/);
 });
 
 const BAD = [

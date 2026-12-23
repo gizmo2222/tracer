@@ -194,8 +194,8 @@ test.describe('saved settings', () => {
     expect(s).toMatchObject({ letter: '9', isLineMode: false, sizeStepIndex: 6, totalStars: 7 });
     expect(await page.evaluate(() => activeThemeName)).toBe('Candy');
     // Stars show as a row of up to five; the label gives the full count
-    await expect(page.locator('#stars-display')).toHaveText('⭐⭐');
-    await expect(page.locator('#stars-display')).toHaveAttribute('aria-label', '7 stars');
+    await expect(page.locator('#stars-display [aria-hidden="true"]')).toHaveText('⭐⭐');
+    await expect(page.locator('#stars-display .sr-only')).toHaveText('7 stars');
     await expect(page.locator('#mode-btn')).toHaveText('Blocks');
     await expect(page.getByRole('button', { name: 'Bigger number' })).toBeDisabled();
   });
@@ -215,14 +215,14 @@ test.describe('saved settings', () => {
 
   test('a full row of five stars shows five, not none', async ({ page }) => {
     await loadApp(page, { stars: 5 });
-    await expect(page.locator('#stars-display')).toHaveText('⭐⭐⭐⭐⭐');
-    await expect(page.locator('#stars-display')).toHaveAttribute('aria-label', '5 stars');
+    await expect(page.locator('#stars-display [aria-hidden="true"]')).toHaveText('⭐⭐⭐⭐⭐');
+    await expect(page.locator('#stars-display .sr-only')).toHaveText('5 stars');
   });
 
   test('the lowest valid values are accepted', async ({ page }) => {
     await loadApp(page, { size: 0, stars: 0, digit: 0, lineMode: true });
     expect(await state(page)).toMatchObject({ letter: '0', sizeStepIndex: 0, totalStars: 0 });
-    await expect(page.locator('#stars-display')).toHaveAttribute('aria-label', '0 stars');
+    await expect(page.locator('#stars-display .sr-only')).toHaveText('0 stars');
   });
 
   test('a corrupt saved value does not stop the app', async ({ page }) => {

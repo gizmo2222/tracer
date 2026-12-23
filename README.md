@@ -57,6 +57,10 @@ The constants at the top of the script (the same values as letter-tracer):
 | `DETECT_RADIUS` | 25 | How close (CSS px) to the line counts as on it, at most |
 | `DETECT_SHARE` | 0.09 | ...and at most this share of the letter's size, so small letters stay strict |
 | `DETECT_MIN` | 12 | ...but never under this (CSS px) |
+| `OFF_INK_WIDTH` | 0.45 | Ink off the letter is this share of the full width, so it differs by more than colour |
+| `HANDOVER_MOVE` | 12 | A stroke that has moved less (CSS px) when a second touch lands hands over to it; the touch that moves first draws (a resting palm) |
+| `PALM_RADIUS` | 30 | A contact wider than this (CSS px, where the device reports it) is a palm and is ignored |
+| `WORD_MIN_PX` | 18 | Word mode: the smallest the word at the top is drawn (CSS px); a longer word shows the letters round the current one |
 
 "Letter" in the code and this table means the number on screen: the engine's names are kept from letter-tracer (archived since N22).
 
