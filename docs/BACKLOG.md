@@ -31,7 +31,7 @@ needs-decision (Nick's call, settings or hands), done, blocked.
 | N20 | Accessibility: the mode button's aria-label hides its visible Lines/Blocks text; dialogs have no focus trap; `user-scalable=no` blocks pinch zoom | review 2026-12-17 | S | 1 | done |
 | N21 | Blocks: colouring the 1 in rows that overshoot each edge by 10 px stars only a third of the time (balance run); thin bands punish overshoot | balance 2026-12-17 | S | 1 | decided against (Nick: one pass along the 1 already stars) |
 | N22 | Merge letter-tracer into this app: one app whose set (capitals, small letters, numbers, shapes, later more) is chosen in Settings; design in [MERGE.md](MERGE.md) | Nick 2026-12-21 | L | 3 | todo: step 1 done 2026-12-21, merged to main 2026-12-22 (e57cbef) (`SETS` registry, ⚙ Settings with set tiles, the set button cycles the sets, prefs `set`/`pos`, letter-tracer's stars merged once); step 2 done 2026-12-22, merged to main 2026-12-22 (11d8f45) (capitals and small letters as sets, B11's stroke order and its one-time note, word mode, letter-tracer's places merged once, four Settings tiles in one row on a phone; MERGE.md "Step 2"); step 3 built 2026-12-22 (the name Tracer, `?set=`, a new visitor on capitals, redirect pages, `deploy.ps1` uploads `tracer.html` and both redirects, site links on metacrystal-site branch `claude/tracer-links`; MERGE.md "Step 3"), merged and pushed 2026-12-22 (310162d, CI green), repo renamed `gizmo2222/tracer` 2026-12-22, deployed 2026-12-22 (240a47b; tracer.html, and number-tracer.html and letter-tracer.html as redirects, all checked live in a browser); site links on metacrystal-site branch `claude/tracer-links` (a831cfb) pushed 2026-12-22, live once Nick merges it into the site's main (a push there deploys the site); step 3 done; step 4 done 2026-12-22 (letter-tracer's B2 and B6 moved into N5's checklist, B4 and B8 lapse; its deploy workflow disabled and the repo archived, see Done); done |
-| N23 | Animals as a set: outlines a young child can trace in a few strokes, drawn by hand in the 0-100 square | Nick 2026-12-21 | M | 2 | done 2026-12-23 (fish, cat, dog, pig, rabbit, duck, owl, turtle; see Done; hands-on check in N5) |
+| N23 | Animals as a set: outlines a young child can trace in a few strokes, drawn by hand in the 0-100 square | Nick 2026-12-21 | M | 2 | done 2026-12-23, 4f6c787 (fish, cat, dog, pig, rabbit, duck, owl, turtle; see Done; hands-on check in N5) |
 
 ## Decisions (Nick, 2026-12-16)
 
@@ -148,7 +148,7 @@ Report what failed and on which device; the row closes when every step passes.
   in that repo's history. GitHub, each with Nick's OK on 2026-12-22: its deploy workflow disabled, a "moved
   to Tracer" README note pushed (ea71d70; no run started, letter-tracer.html still the redirect), the repo
   archived.
-- **N23** (2026-12-23): a fifth set, Animals: fish, cat, dog, pig, rabbit, duck, owl and turtle (`PATHS_AN`,
+- **N23** (2026-12-23, 4f6c787): a fifth set, Animals: fish, cat, dog, pig, rabbit, duck, owl and turtle (`PATHS_AN`,
   two to four strokes each, README "Animals and strokes"), on the same engine, with no ten frame. Its tile
   makes five in Settings (they still fit a 320 px phone). `tests/animals.spec.mjs` traces each to a star in
   both modes, and each was looked at in the running app in both.
