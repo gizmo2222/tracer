@@ -60,7 +60,15 @@ const STATES = {
   'g':           { prefs: { set: 'lower', pos: { lower: 6 } }, run: 'traceTouch' },
   'A-blocks':    { prefs: { set: 'upper', lineMode: false }, run: 'traceTouch' },
   'g-blocks':    { prefs: { set: 'lower', pos: { lower: 6 }, lineMode: false }, run: 'traceTouch' },
+  // Animals (N23): the picker, Settings with five tiles, then each animal traced once by touch (added below)
+  'animals-grid': { prefs: { set: 'animals' }, run: () => openGrid() },
+  'animals-settings': { prefs: { set: 'animals' }, run: () => openSettings() },
 };
+// Each animal traced to a star in Lines (an-fish) and in Blocks (an-fish-blocks)
+['fish', 'cat', 'dog', 'pig', 'rabbit', 'duck', 'owl', 'turtle'].forEach((name, i) => {
+  STATES['an-' + name] = { prefs: { set: 'animals', pos: { animals: i } }, run: 'traceTouch' };
+  STATES['an-' + name + '-blocks'] = { prefs: { set: 'animals', pos: { animals: i }, lineMode: false }, run: 'traceTouch' };
+});
 
 // One finger traces every stroke of the path on screen, in order, with touch events (the app's own
 // touch handlers), and reports whether that earned the star

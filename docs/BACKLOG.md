@@ -13,7 +13,7 @@ needs-decision (Nick's call, settings or hands), done, blocked.
 | N2 | Digits 0-9 in Handwriting Without Tears stroke order (1 plain line down, open-top 4, 5 hat last, 8 from the top centre), sourced in README.md | start | S | 3 | done |
 | N3 | Counting: after a star, a ten frame with as many dots as the number | start | S | 2 | done |
 | N4 | Deploy to metacrystal.com/number-tracer.html: `tools/deploy.ps1` with the site's SSH login (no repo secret), a test-only workflow; then link it from the site's Projects and Steven pages | start | S | 3 | done |
-| N5 | Check it by hand on a real phone and a tablet: both modes, every set (letters, digits, shapes), a resize, a rotation, a reload; with letter-tracer's B2 and B6 (N22 step 4) | start | S | 3 | needs-decision (Nick's hands: checklist below) |
+| N5 | Check it by hand on a real phone and a tablet: both modes, every set (letters, digits, shapes, animals), a resize, a rotation, a reload; with letter-tracer's B2 and B6 (N22 step 4) | start | S | 3 | needs-decision (Nick's hands: checklist below) |
 | N6 | Watch a child trace a few numbers; check the ten frame shows long enough to count (it goes with the message after 1.8 s) and tune if not | N3 | S | 2 | done (the frame stays until a tap; watching a child is in N5's checklist) |
 | N7 | Blocks mode draws digits in the system font (Arial Black), whose 4 is closed at the top while Lines teaches HWT's open 4; draw the Blocks digits from the paths instead, or accept the difference | N2 | M | 1 | done (N13) |
 | N8 | Check the digit strokes against a second scheme: Zaner-Bloser's numeral pages (not in its public samples) and HWT's arrow pictures (only its text was read), mainly the direction of 0 and 9 and where 6 starts | N2 | S | 2 | needs-decision (ZB text agrees on 1-7 and 9, see README; the 0's direction, the 8 and the start points need ZB's numeral picture page read by eye: a 650 KB PDF download, Nick's OK) |
@@ -31,7 +31,7 @@ needs-decision (Nick's call, settings or hands), done, blocked.
 | N20 | Accessibility: the mode button's aria-label hides its visible Lines/Blocks text; dialogs have no focus trap; `user-scalable=no` blocks pinch zoom | review 2026-12-17 | S | 1 | done |
 | N21 | Blocks: colouring the 1 in rows that overshoot each edge by 10 px stars only a third of the time (balance run); thin bands punish overshoot | balance 2026-12-17 | S | 1 | decided against (Nick: one pass along the 1 already stars) |
 | N22 | Merge letter-tracer into this app: one app whose set (capitals, small letters, numbers, shapes, later more) is chosen in Settings; design in [MERGE.md](MERGE.md) | Nick 2026-12-21 | L | 3 | todo: step 1 done 2026-12-21, merged to main 2026-12-22 (e57cbef) (`SETS` registry, ⚙ Settings with set tiles, the set button cycles the sets, prefs `set`/`pos`, letter-tracer's stars merged once); step 2 done 2026-12-22, merged to main 2026-12-22 (11d8f45) (capitals and small letters as sets, B11's stroke order and its one-time note, word mode, letter-tracer's places merged once, four Settings tiles in one row on a phone; MERGE.md "Step 2"); step 3 built 2026-12-22 (the name Tracer, `?set=`, a new visitor on capitals, redirect pages, `deploy.ps1` uploads `tracer.html` and both redirects, site links on metacrystal-site branch `claude/tracer-links`; MERGE.md "Step 3"), merged and pushed 2026-12-22 (310162d, CI green), repo renamed `gizmo2222/tracer` 2026-12-22, deployed 2026-12-22 (240a47b; tracer.html, and number-tracer.html and letter-tracer.html as redirects, all checked live in a browser); site links on metacrystal-site branch `claude/tracer-links` (a831cfb) pushed 2026-12-22, live once Nick merges it into the site's main (a push there deploys the site); step 3 done; step 4 done 2026-12-22 (letter-tracer's B2 and B6 moved into N5's checklist, B4 and B8 lapse; its deploy workflow disabled and the repo archived, see Done); done |
-| N23 | Animals as a set: outlines a young child can trace in a few strokes, drawn by hand in the 0-100 square | Nick 2026-12-21 | M | 2 | todo (after N22) |
+| N23 | Animals as a set: outlines a young child can trace in a few strokes, drawn by hand in the 0-100 square | Nick 2026-12-21 | M | 2 | done 2026-12-23 (fish, cat, dog, pig, rabbit, duck, owl, turtle; see Done; hands-on check in N5) |
 
 ## Decisions (Nick, 2026-12-16)
 
@@ -95,10 +95,10 @@ On each device:
 10. The star in one line is the hardest: note whether a child can follow it, or loses the way at the
     crossings. Try Blocks on the star and the triangle too, and the shape picker (tap the shape at the top).
 
-11. Letters (N22 step 2; on the deployed Tracer page once step 3 is live): tap ⚙. The four tiles (ABC
-    Capitals, abc Small letters, 123 Numbers, Shapes) sit in one row on the phone held upright, every name
-    readable, each easy to hit. Pick each tile once; then tap the set button at the top: it steps ABC, abc,
-    123, ○△ and round again, each set where you left it.
+11. Letters (N22 step 2; on the deployed Tracer page once step 3 is live): tap ⚙. The five tiles (ABC
+    Capitals, abc Small letters, 123 Numbers, Shapes, Animals) sit in one row on the phone held upright,
+    every name readable, each easy to hit. Pick each tile once; then tap the set button at the top: it steps
+    ABC, abc, 123, ○△, the fish and cat, and round again, each set where you left it.
 12. Trace a few capitals and small letters in Lines (try E, M, d, i, j, g, y), each from the pulsing dot:
     each earns a star. Then a few in Blocks. Small letters sit on the line: a is shorter than b, and g's
     tail hangs below. Then do steps 4 and 5 on a capital and on a small letter too (letter-tracer's B2:
@@ -115,6 +115,10 @@ On each device:
     https://metacrystal.com/letter-tracer.html. Each lands on https://metacrystal.com/tracer.html, on 123
     and on ABC. A bare https://metacrystal.com/tracer.html on a phone that never used either app starts on
     ABC; on one that did, it opens where it was left. A home-screen shortcut to an old page still works.
+
+16. Animals (N23; on the deployed page): pick the Animals tile. In Lines, trace all eight (fish, cat, dog,
+    pig, rabbit, duck, owl, turtle) from the pulsing dot; each earns a star. Colour a few in Blocks. Note any
+    animal a child cannot name, and any short stroke (an eye, a nostril) that is too fiddly for a finger.
 
 Report what failed and on which device; the row closes when every step passes.
 
@@ -144,3 +148,7 @@ Report what failed and on which device; the row closes when every step passes.
   in that repo's history. GitHub, each with Nick's OK on 2026-12-22: its deploy workflow disabled, a "moved
   to Tracer" README note pushed (ea71d70; no run started, letter-tracer.html still the redirect), the repo
   archived.
+- **N23** (2026-12-23): a fifth set, Animals: fish, cat, dog, pig, rabbit, duck, owl and turtle (`PATHS_AN`,
+  two to four strokes each, README "Animals and strokes"), on the same engine, with no ten frame. Its tile
+  makes five in Settings (they still fit a 320 px phone). `tests/animals.spec.mjs` traces each to a star in
+  both modes, and each was looked at in the running app in both.

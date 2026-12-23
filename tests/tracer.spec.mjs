@@ -36,7 +36,7 @@ test('a new visitor starts on capitals, and nothing is saved just for opening th
 });
 
 for (const [query, set] of [
-  ['?set=upper', 'upper'], ['?set=lower', 'lower'], ['?set=numbers', 'numbers'], ['?set=shapes', 'shapes'],
+  ['?set=upper', 'upper'], ['?set=lower', 'lower'], ['?set=numbers', 'numbers'], ['?set=shapes', 'shapes'], ['?set=animals', 'animals'],
   ['?set=digits', 'numbers'], ['?set=letters', 'upper'], ['?set=capitals', 'upper'], ['?set=small', 'lower'],
   ['?set=Numbers', 'numbers'], ['?x=1&set=shapes#top', 'shapes'],
 ]) {
@@ -52,7 +52,7 @@ test('?set= wins over the saved set, keeps each set\'s place and leaves word mod
     { set: 'numbers', letter: '4', wordOn: false, word: 'Sam' });
 });
 
-for (const bad of ['', 'toString', '__proto__', 'animals', '1']) {
+for (const bad of ['', 'toString', '__proto__', 'plants', '1']) {
   test(`a bad ?set= (${JSON.stringify(bad)}) is ignored: the saved set stays`, async ({ page }) => {
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));

@@ -1,7 +1,7 @@
 # Tracer
 
-A tracing app for young children: capital and small letters (with word mode), the digits 0 to 9, and
-shapes (circle, square, triangle, star; N9), with a finger on a phone or tablet, or a mouse. It is Tracer,
+A tracing app for young children: capital and small letters (with word mode), the digits 0 to 9,
+shapes (circle, square, triangle, star; N9) and animals (eight outlines; N23), with a finger on a phone or tablet, or a mouse. It is Tracer,
 letter-tracer and number-tracer merged into one app (N22, done 2026-12-22, `docs/MERGE.md`): the `SETS`
 registry and Settings, letter-tracer's letters, B11 note and word mode, the rename and redirects; then
 letter-tracer was archived and its open rows moved into N5.
@@ -59,7 +59,8 @@ The tools (mutation check, balance run, screenshots) are in `tools/README.md`.
 Rules the tests hold you to: the README's tuning table is pinned to the constants (change both); each
 digit's stroke start points are pinned in `tests/digits.spec.mjs` (`STARTS`), so a change to `PATHS_DG`
 changes that table and the README's sources table together, and likewise `PATHS_SH` with
-`SHAPE_STARTS` in `tests/shapes.spec.mjs` and the README's shapes table, and `PATHS_UC` / `PATHS_LC` with
+`SHAPE_STARTS` in `tests/shapes.spec.mjs` and the README's shapes table, `PATHS_AN` with `ANIMAL_STARTS` in
+`tests/animals.spec.mjs` and the README's animals table, and `PATHS_UC` / `PATHS_LC` with
 `LETTER_STARTS` in `tests/letters.spec.mjs` and the README's letters section; a line a mutant targets keeps its `find` text in
 step (`tests/tools.spec.mjs` fails otherwise); the CSP meta in `index.html` names the script's SHA-256, so
 after any edit to the script run `node tools/csp-hash.mjs --fix` (a test fails otherwise; for a redirect page,
@@ -80,14 +81,14 @@ metacrystal.com Projects and Steven pages link to it (repo `F:\dev\metacrystal-s
 ## How the code fits together
 
 - Sets are data (N22, design in `docs/MERGE.md`): `SETS` has one entry per set (now `upper`, `lower`,
-  `numbers` and `shapes`), each with its items, paths, box, noun, mark, item names, optional ten-frame
+  `numbers`, `shapes` and `animals`), each with its items, paths, box, noun, mark, item names, optional ten-frame
   `count` and `words` (word mode in the picker; `traceWord`, `stepWord`, `applyWordLetter`).
   `currentSet` (a new visitor's is `upper`; `readSetParam` takes `?set=`, `SET_ALIASES`) and `setPos` (each
   set's place) pick the item; `getLetter`, `getPathStr`, `letterBox`,
   `itemNoun`, the picker, ◀ ▶ and `celebrate` read the set through `curSet()` with no per-set case. Settings
   (`openSettings`) shows a tile per set above the theme swatches; the set button cycles (`cycleSet`).
 - Numbers live in a 0-100 square (`PATHS_DG`), shapes in the same square (`PATHS_SH`, picker order in
-  `SHAPES`); `letterTransform` fits the set's box (`DIGIT_BOX`, `SHAPE_BOX`), not the whole square, to the
+  `SHAPES`), animals too (`PATHS_AN`, `ANIMALS`); `letterTransform` fits the set's box (`DIGIT_BOX`, `SHAPE_BOX`, `AN_BOX`), not the whole square, to the
   canvas. Each `M` sub-path is one stroke, in writing order and
   direction (Handwriting Without Tears numerals), so the path data is the stroke order.
 - Prefs (`loadPrefs`) read `set`, `pos` and the word, the keys of before N22 (`shapes`, `digit`, `shape`),

@@ -1,16 +1,16 @@
 # Tracer
 
-A tracing app for young children: capital letters, small letters, the digits 0 to 9, and shapes (circle, square, triangle, star), with a trace-your-own-word mode on the letters. One HTML file, no build step, no server code. Works with a finger on a phone or tablet, or with a mouse.
+A tracing app for young children: capital letters, small letters, the digits 0 to 9, shapes (circle, square, triangle, star) and animals (fish, cat, dog, pig, rabbit, duck, owl, turtle), with a trace-your-own-word mode on the letters. One HTML file, no build step, no server code. Works with a finger on a phone or tablet, or with a mouse.
 
 Tracer is letter-tracer and number-tracer merged into one app (N22, [docs/MERGE.md](docs/MERGE.md)): this repo was number-tracer, and [letter-tracer](../letter-tracer)'s letters, word mode and stroke order were brought into its engine.
 
-Live at **[metacrystal.com/tracer.html](https://metacrystal.com/tracer.html)**. A new visitor starts on capitals; `?set=upper`, `lower`, `numbers` or `shapes` opens a set (also `letters`, `capitals`, `small` and `digits`), wins over the saved one and leaves word mode, and a bad value is ignored. The old pages, `number-tracer.html` and `letter-tracer.html`, are small redirects (`redirects/`) to `tracer.html?set=numbers` and `?set=upper`; a `?set=` of their own is kept, and with script off they refresh to the same place and show a plain link.
+Live at **[metacrystal.com/tracer.html](https://metacrystal.com/tracer.html)**. A new visitor starts on capitals; `?set=upper`, `lower`, `numbers`, `shapes` or `animals` opens a set (also `letters`, `capitals`, `small` and `digits`), wins over the saved one and leaves word mode, and a bad value is ignored. The old pages, `number-tracer.html` and `letter-tracer.html`, are small redirects (`redirects/`) to `tracer.html?set=numbers` and `?set=upper`; a `?set=` of their own is kept, and with script off they refresh to the same place and show a plain link.
 
 Everything here is free. No ads, nothing to buy, no account, and nothing you do is sent anywhere: settings are kept in the browser's localStorage on the device, and the page's Content-Security-Policy blocks every connection. The picker says so in one line.
 
 ## How it plays
 
-Pick a letter, number or shape (tap the big one at the top, or use ◀ ▶), then trace it. What to trace is chosen in **⚙ Settings** (a big tile per set, above the colour themes: ABC Capitals, abc Small letters, 123 Numbers, Shapes), or with the set button at the top, which steps to the next set in that order and round again; each set keeps its place. The letters have no ten frame: a star and confetti only. A star and confetti mean the number was traced well, and a **ten frame** (two rows of five boxes) shows that many dots, so the child can count them: 3 shows three dots, 0 shows an empty frame. After a shape the frame counts its corners (a square 4, a triangle 3, the star's 5 points, and none for the circle). The message fades after a moment; the ten frame stays until the child taps anywhere, starts tracing again or moves to another number.
+Pick a letter, number, shape or animal (tap the big one at the top, or use ◀ ▶), then trace it. What to trace is chosen in **⚙ Settings** (a big tile per set, above the colour themes: ABC Capitals, abc Small letters, 123 Numbers, Shapes, Animals), or with the set button at the top, which steps to the next set in that order and round again; each set keeps its place. Letters and animals have no ten frame: a star and confetti only. A star and confetti mean the number was traced well, and a **ten frame** (two rows of five boxes) shows that many dots, so the child can count them: 3 shows three dots, 0 shows an empty frame. After a shape the frame counts its corners (a square 4, a triangle 3, the star's 5 points, and none for the circle). The message fades after a moment; the ten frame stays until the child taps anywhere, starts tracing again or moves to another number.
 
 **Lines mode** (default) teaches the strokes:
 
@@ -27,19 +27,19 @@ Pick a letter, number or shape (tap the big one at the top, or use ◀ ▶), the
 
 | Control | What it does |
 |---|---|
-| ⚙ | Settings: what to trace (Capitals, Small letters, Numbers, Shapes: four tiles in one row, narrower on a phone held upright) and the colour theme (Night, Paper, Chalk, Candy). A tap on a tile or a swatch applies it and closes Settings |
-| **ABC** / **abc** / **123** / **○△** | The next set (capitals, small letters, numbers, shapes, then capitals again) |
-| ◀ ▶, or tap the item | Change letter (wraps from Z to A), number (from 9 to 0) or shape (from the star to the circle) |
+| ⚙ | Settings: what to trace (Capitals, Small letters, Numbers, Shapes, Animals: five tiles in one row, narrower on a phone held upright) and the colour theme (Night, Paper, Chalk, Candy). A tap on a tile or a swatch applies it and closes Settings |
+| **ABC** / **abc** / **123** / **○△** / fish and cat | The next set (capitals, small letters, numbers, shapes, animals, then capitals again) |
+| ◀ ▶, or tap the item | Change letter (wraps from Z to A), number (from 9 to 0), shape (from the star to the circle) or animal (from the turtle to the fish) |
 | **Trace it** (in the picker of a letter set) | Type your child's name or a word (letters only, up to 12) and they trace it letter by letter, capitals and small letters as typed: each letter puts its own set on screen. ◀ ▶ move within the word, a star moves on to the next letter, and the last one says "You wrote ...!". Picking a single letter, or another set (set button or Settings), leaves the word but keeps it; an empty box forgets it |
 | **− / +** | Make the number smaller or bigger (the drawing scales with it). Each size is a share of the screen's tighter side, measured on the digits themselves, so on a narrow phone a number uses most of the width |
 | **Lines / Blocks** | Switch mode |
 | **Clear** | Start the number again |
 
-The theme, mode, size, set, each set's place, the word and the star count are saved in the browser (localStorage key `numbertracer:v1`, kept from before the rename: `set` and `pos`, such as `{ "upper": 4, "lower": 4, "numbers": 7, "shapes": 2 }`, and `word`, `wordPos`, `wordOn`) and come back next visit. Settings saved before the sets came in (`shapes`, `digit`, `shape`) are still read. If letter-tracer (same site) has saved settings, they are read once and its own key is left as it is: its stars are added here (`lettersMerged`), and its places land in their sets (`placesMerged`): its one letter in both letter sets, and its word. On a first visit here its theme, mode, size, set (capitals, small letters or numbers), number and word mode are taken too. Rotating a tablet or resizing the window keeps what's been drawn.
+The theme, mode, size, set, each set's place, the word and the star count are saved in the browser (localStorage key `numbertracer:v1`, kept from before the rename: `set` and `pos`, such as `{ "upper": 4, "lower": 4, "numbers": 7, "shapes": 2, "animals": 0 }`, and `word`, `wordPos`, `wordOn`) and come back next visit. Settings saved before the sets came in (`shapes`, `digit`, `shape`) are still read. If letter-tracer (same site) has saved settings, they are read once and its own key is left as it is: its stars are added here (`lettersMerged`), and its places land in their sets (`placesMerged`): its one letter in both letter sets, and its word. On a first visit here its theme, mode, size, set (capitals, small letters or numbers), number and word mode are taken too. Rotating a tablet or resizing the window keeps what's been drawn.
 
 ### Sets
 
-Every set is one entry in `SETS`, in the order the **123** button steps through them and Settings shows their tiles: its name, what one item is called, its items in picker order, their paths, the box the set is fitted by, the mark on its button and tile, each item's spoken name, and (optionally) what the ten frame counts after a star. The engine reads the current set from there only, so a new set (animals next, N23) is a new entry and its paths. `words: true` offers word mode in a set's picker (the two letter sets).
+Every set is one entry in `SETS`, in the order the **123** button steps through them and Settings shows their tiles: its name, what one item is called, its items in picker order, their paths, the box the set is fitted by, the mark on its button and tile, each item's spoken name, and (optionally) what the ten frame counts after a star. The engine reads the current set from there only, so a new set is a new entry and its paths. `words: true` offers word mode in a set's picker (the two letter sets).
 
 ## Tuning
 
@@ -126,6 +126,23 @@ The shapes are paths in the same 0–100 square (`PATHS_SH`, listed in picker or
 | star | Top point: down to the bottom left, up to the right arm, across to the left arm, down to the bottom right, back up to the top (a five-pointed star in one line) | The one-line star from its top point is the common way it is taught (a DIY.org drawing guide, [how to draw stars](https://www.diy.org/challenges/how-to-draw-stars), seen in the same search's summary: top, lower right, upper left, upper right, lower left, top); that order goes down to the right first, and this is its mirror, so that the star too goes down the left first like the other three |
 
 Age: one NHS pre-writing guide (same search) puts the square at about 4½ and the triangle around 5, after the circle, so the shapes are in that order in the picker and the star (the hardest) last. No arrow picture from any scheme was read; the shapes join N5's hands-on check.
+
+## Animals and strokes
+
+The animals (N23) are outlines drawn by hand for this app in the same 0–100 square (`PATHS_AN`, listed in picker order by `ANIMALS`): no source or handwriting scheme is behind them. Each `M` is one stroke. The outline comes first, then the face and markings, so the child sees the animal take shape before the small dots. Heads face the front; the fish, duck and turtle are seen from the side. `tests/animals.spec.mjs` pins each stroke's start point (`ANIMAL_STARTS`), so change it and the table below together. Blocks mode draws the paths 16 units thick, so features are kept about 20 units apart; look at both modes after a change.
+
+| Animal | Strokes | In order |
+|---|---|---|
+| fish | 2 | Body and tail, from the nose; the eye |
+| cat | 4 | Head and ears, from the top of the head; left eye, right eye, nose |
+| dog | 4 | Head and hanging ears, from the top; left eye, right eye, nose |
+| pig | 4 | Head and ears, from the top; the snout; left eye, right eye |
+| rabbit | 4 | Head and long ears, from between the ears; left eye, right eye, nose |
+| duck | 3 | Head, bill, body and tail, from the top of the head; the eye; the wing |
+| owl | 4 | Head, ear tufts and body, from the top; left eye ring, right eye ring, beak |
+| turtle | 3 | Shell and legs, from the top of the shell; the head; the mark on the shell |
+
+The outline is one long stroke, longer than any letter's, and the eyes are very short ones; how a young child manages both is part of N5's hands-on check.
 
 ## Content-Security-Policy
 

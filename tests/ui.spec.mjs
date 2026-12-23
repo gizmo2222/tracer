@@ -114,6 +114,8 @@ test('Settings: set tiles then theme swatches, all buttons: Tab, Enter, and Esca
   await page.keyboard.press('Tab');
   await expect(page.locator('.set-tile[data-set="shapes"]')).toBeFocused();
   await page.keyboard.press('Tab');
+  await expect(page.locator('.set-tile[data-set="animals"]')).toBeFocused();
+  await page.keyboard.press('Tab');
   await expect(page.locator('.theme-swatch[data-theme="Night"]')).toBeFocused();
   await expect(page.locator('.theme-swatch[data-theme="Night"]')).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('Tab');
